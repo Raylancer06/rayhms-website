@@ -76,12 +76,7 @@ const jsonLd = {
       logo: "https://rayhms.com/assets/rayhms-logo.png",
       email: "sales@rayhms.com",
       telephone: "+91-83182-70300",
-      address: {
-        "@type": "PostalAddress",
-        addressLocality: "Lucknow",
-        addressRegion: "Uttar Pradesh",
-        addressCountry: "IN",
-      },
+      areaServed: "IN",
     },
     {
       "@type": "SoftwareApplication",

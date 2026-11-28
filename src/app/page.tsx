@@ -451,7 +451,7 @@ export default function HomePage() {
 
           <ul className="rh-nav">
             <li><a href="#double-engine">Double Engine</a></li>
-            <li><a href="#all-modules">12 Modules</a></li>
+            <li><a href="#all-modules">50+ Modules</a></li>
             <li><a href="#interactive-suite">Live Sandboxes</a></li>
             <li><a href="#comparison-matrix">Why RayHMS</a></li>
             <li><a href="#pricing">Pricing</a></li>
@@ -703,16 +703,16 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* SECTION: ALL 12 MODULES */}
+        {/* SECTION: 50+ MODULES */}
         <section id="all-modules" className="rh-section">
           <div className="container">
             <div className="rh-sec-head">
-              <span className="rh-eyebrow">Complete 12-Module Healthcare &amp; ERP Suite</span>
+              <span className="rh-eyebrow">50+ Integrated Healthcare &amp; ERP Modules</span>
               <h2>
                 Every Hospital Department. <span className="rh-grad-accent">Zero Fragmented Tools.</span>
               </h2>
               <p>
-                From OPD consultations and IPD wards to pathology, FEFO pharmacy, Indian GST, and PF/ESI payroll — all connected in one place.
+                RayHMS unifies 50+ clinical, diagnostic, pharmacy, Indian GST billing, and HR/ERP modules across 12 core hospital pillars—all connected in one place.
               </p>
             </div>
 
@@ -1360,10 +1360,10 @@ export default function HomePage() {
               <strong style={{ color: "#fff", display: "block", marginBottom: 10 }}>Quick Links</strong>
               <div style={{ display: "grid", gap: 6 }}>
                 <a href="#double-engine">Double Engine</a>
-                <a href="#all-modules">12 Modules</a>
+                <a href="#all-modules">50+ Modules</a>
                 <a href="#interactive-suite">Live Sandboxes</a>
                 <a href="#pricing">Pricing</a>
-                <a href="/admin">Admin Inquiry Panel</a>
+                <a href="#compliance">Compliance &amp; FAQ</a>
               </div>
             </div>
             <div>
@@ -1371,7 +1371,7 @@ export default function HomePage() {
               <div style={{ display: "grid", gap: 6 }}>
                 <span>WhatsApp: {waDisplay}</span>
                 <a href={`mailto:${salesEmail}`}>Email: {salesEmail}</a>
-                <span>Lucknow &amp; Kanpur, Uttar Pradesh, India</span>
+                <span>Cloud Deployment: Pan-India</span>
               </div>
             </div>
           </div>
