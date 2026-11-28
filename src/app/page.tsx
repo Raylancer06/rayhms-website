@@ -130,76 +130,76 @@ const MODULE_ICONS: Record<string, React.ReactNode> = {
   ),
 };
 
-const MODULES_12 = [
+const MODULES_CORE = [
   {
     icon: "opd",
-    title: "1. OPD & 10-Second Rapid EMR",
+    title: "OPD & 10-Second Rapid EMR",
     desc: "Fast prescription writing with preloaded Indian drug directory (Dolo 650, Pan-D, Augmentin), vitals tracking, and Hindi/English dosage timings.",
     tags: ["600+ Indian Rx", "Vitals Log", "WhatsApp Rx"],
   },
   {
     icon: "ipd",
-    title: "2. IPD & Visual Bed Matrix",
+    title: "IPD & Visual Bed Matrix",
     desc: "Color-coded occupancy across General, Semi-Private, ICU, CCU, and NICU wards with nursing station notes and unified final discharge billing.",
     tags: ["Live Census", "Bed Transfers", "Nursing Logs"],
   },
   {
     icon: "gst",
-    title: "3. Dual-Engine Indian GST Billing",
+    title: "Dual-Engine Indian GST Billing",
     desc: "Separates Nil-rated clinical care (SAC 9993, 0%) from taxable retail pharmacy (HSN 3004, 12%) with April 1st sequential FY invoice numbers.",
     tags: ["SAC 9993 0%", "HSN 3004 12%", "GSTR-1 & Tally"],
   },
   {
     icon: "pharma",
-    title: "4. Pharmacy & FEFO Batch Inventory",
+    title: "Pharmacy & FEFO Batch Inventory",
     desc: "1-click conversion from OPD digital Rx to pharmacy POS bill with FEFO batch expiry alerts, supplier purchase orders, and reorder flags.",
     tags: ["Barcode POS", "FEFO Expiry", "Vendor POs"],
   },
   {
     icon: "lab",
-    title: "5. Pathology & Radiology LIMS",
+    title: "Pathology & Radiology LIMS",
     desc: "NABL-style templates for CBC, LFT, KFT, and USG with automatic out-of-range highlights and direct WhatsApp PDF report delivery.",
     tags: ["NABL Reports", "QR Verified PDF", "Lab Queue"],
   },
   {
     icon: "ot",
-    title: "6. Operation Theatre & Anaesthesia",
+    title: "Operation Theatre & Anaesthesia",
     desc: "OT table scheduling, surgeon & anaesthetist rosters, PAC clearance, intra-operative vitals charts, and digital surgical consent archives.",
     tags: ["OT Roster", "PAC Notes", "Consent Logs"],
   },
   {
     icon: "tv",
-    title: "7. Lobby Queue TV & Voice Calling",
+    title: "Lobby Queue TV & Voice Calling",
     desc: "Eliminates crowded corridors by turning any Smart TV into a live queue board with automated voice callouts for each consultation room.",
     tags: ["Smart TV Feed", "Voice Speech API", "Zero Hardware"],
   },
   {
     icon: "tpa",
-    title: "8. TPA, Mediclaim & Ayushman (PM-JAY)",
+    title: "TPA, Mediclaim & Ayushman (PM-JAY)",
     desc: "Cashless pre-authorization logging, patient co-pay split billing, corporate debtor ledgers, and NHA Ayushman Bharat package workflows.",
     tags: ["Pre-Auth Forms", "Co-Pay Split", "PM-JAY Ledger"],
   },
   {
     icon: "hr",
-    title: "9. HR, Attendance & Statutory Payroll",
+    title: "HR, Attendance & Statutory Payroll",
     desc: "Complete hospital ERP for staff attendance, shift rosters, and Indian statutory payroll compliant with PF, ESI, PT, and TDS deductions.",
     tags: ["PF & ESI", "PT & TDS", "Shift Rosters"],
   },
   {
     icon: "blood",
-    title: "10. Blood Bank & Emergency Triage",
+    title: "Blood Bank & Emergency Triage",
     desc: "ABO/Rh component stock matrix (PRBC, FFP, Platelets), Red/Yellow/Green emergency triage scoring, and ambulance trip logs.",
     tags: ["ABO/Rh Matrix", "Trauma Triage", "Ambulance"],
   },
   {
     icon: "mis",
-    title: "11. Doctor Payouts & MIS Analytics",
+    title: "Doctor Payouts & MIS Analytics",
     desc: "Automated surgeon & referral commission splits with monthly TDS settlement statements and real-time director MIS revenue dashboards.",
     tags: ["Surgeon Split", "Referral Payout", "Director MIS"],
   },
   {
     icon: "abdm",
-    title: "12. ABDM / ABHA & Custom Website",
+    title: "ABDM / ABHA & Custom Website",
     desc: "14-digit ABHA creation (M1/M2/M3 ready) paired with your own custom-domain hospital website synced directly to reception.",
     tags: ["14-Digit ABHA", "yourhospital.com", "Online Booking"],
   },
@@ -291,13 +291,23 @@ export default function HomePage() {
   const [salesEmail, setSalesEmail] = useState("sales@rayhms.com");
   const [scrollPct, setScrollPct] = useState(0);
   const [isScrolled, setIsScrolled] = useState(false);
+  const [activeNav, setActiveNav] = useState<string>("double-engine");
 
   useEffect(() => {
+    const sections = ["double-engine", "all-modules", "interactive-suite", "comparison-matrix", "pricing", "compliance"];
     const onScroll = () => {
       const y = window.scrollY;
       setIsScrolled(y > 24);
       const docH = document.documentElement.scrollHeight - window.innerHeight;
       setScrollPct(docH > 0 ? Math.min(100, Math.round((y / docH) * 100)) : 0);
+
+      for (let i = sections.length - 1; i >= 0; i--) {
+        const el = document.getElementById(sections[i]);
+        if (el && el.getBoundingClientRect().top <= 160) {
+          setActiveNav(sections[i]);
+          break;
+        }
+      }
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -450,12 +460,12 @@ export default function HomePage() {
           </a>
 
           <ul className="rh-nav">
-            <li><a href="#double-engine">Double Engine</a></li>
-            <li><a href="#all-modules">50+ Modules</a></li>
-            <li><a href="#interactive-suite">Live Sandboxes</a></li>
-            <li><a href="#comparison-matrix">Why RayHMS</a></li>
-            <li><a href="#pricing">Pricing</a></li>
-            <li><a href="#compliance">FAQ</a></li>
+            <li><a href="#double-engine" className={activeNav === "double-engine" ? "active" : ""} onClick={() => setActiveNav("double-engine")}>Double Engine</a></li>
+            <li><a href="#all-modules" className={activeNav === "all-modules" ? "active" : ""} onClick={() => setActiveNav("all-modules")}>Modules</a></li>
+            <li><a href="#interactive-suite" className={activeNav === "interactive-suite" ? "active" : ""} onClick={() => setActiveNav("interactive-suite")}>Live Sandboxes</a></li>
+            <li><a href="#comparison-matrix" className={activeNav === "comparison-matrix" ? "active" : ""} onClick={() => setActiveNav("comparison-matrix")}>Why RayHMS</a></li>
+            <li><a href="#pricing" className={activeNav === "pricing" ? "active" : ""} onClick={() => setActiveNav("pricing")}>Pricing</a></li>
+            <li><a href="#compliance" className={activeNav === "compliance" ? "active" : ""} onClick={() => setActiveNav("compliance")}>FAQ</a></li>
           </ul>
 
           <div className="rh-nav-actions">
@@ -709,15 +719,15 @@ export default function HomePage() {
             <div className="rh-sec-head">
               <span className="rh-eyebrow">50+ Integrated Healthcare &amp; ERP Modules</span>
               <h2>
-                Every Hospital Department. <span className="rh-grad-accent">Zero Fragmented Tools.</span>
+                50+ Modules for Every Department. <span className="rh-grad-accent">Zero Fragmented Tools.</span>
               </h2>
               <p>
-                RayHMS unifies 50+ clinical, diagnostic, pharmacy, Indian GST billing, and HR/ERP modules across 12 core hospital pillars—all connected in one place.
+                RayHMS unifies 50+ clinical, diagnostic, pharmacy, Indian GST billing, and HR/ERP workflows in one cloud platform. Explore key highlights below or contact us for your specialty&apos;s full module walkthrough.
               </p>
             </div>
 
             <div className="rh-grid-3">
-              {MODULES_12.map((m, idx) => (
+              {MODULES_CORE.map((m, idx) => (
                 <article key={m.title} className={`rh-mod-card rh-reveal rh-delay-${(idx % 3) + 1}`}>
                   <div className="rh-mod-icon" aria-hidden="true">
                     {MODULE_ICONS[m.icon]}
@@ -731,6 +741,24 @@ export default function HomePage() {
                   </div>
                 </article>
               ))}
+            </div>
+
+            <div className="rh-card rh-reveal" style={{ marginTop: 28, background: "var(--rh-surface)", display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 18 }}>
+              <div style={{ maxWidth: 680 }}>
+                <span className="rh-tag" style={{ marginBottom: 8, display: "inline-block" }}>50+ Modules &amp; Specialty Workflows</span>
+                <h3 style={{ marginBottom: 4 }}>Need Dialysis, Cath Lab, IVF, Dental, or Multi-Branch Modules?</h3>
+                <p style={{ margin: 0, fontSize: 14, color: "var(--rh-muted)" }}>
+                  Contact our onboarding team to explore all 50+ RayHMS modules and book a personalized 1-on-1 demo for your facility.
+                </p>
+              </div>
+              <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                <button type="button" onClick={() => openDemoModal()} className="rh-btn rh-btn-primary">
+                  Contact &amp; Book Demo
+                </button>
+                <button type="button" onClick={() => openWhatsApp("Hi RayHMS team, please share the full 50+ modules list and book a demo.")} className="rh-btn rh-btn-wa">
+                  WhatsApp for 50+ List
+                </button>
+              </div>
             </div>
           </div>
         </section>
