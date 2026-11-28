@@ -847,3 +847,100 @@ h1, h2, h3, h4 {
     padding: 24px;
   }
 }
+
+
+/* === Scroll Progress, Reveal & Micro-Animations === */
+.rh-scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--rh-blue), var(--rh-teal));
+  z-index: 250;
+  transition: width 0.08s linear;
+  pointer-events: none;
+}
+
+.rh-header.is-scrolled {
+  box-shadow: 0 10px 30px rgba(10, 31, 68, 0.08);
+}
+
+.rh-reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity, transform;
+}
+.rh-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.rh-delay-1 { transition-delay: 0.06s; }
+.rh-delay-2 { transition-delay: 0.12s; }
+.rh-delay-3 { transition-delay: 0.18s; }
+.rh-delay-4 { transition-delay: 0.24s; }
+
+@keyframes rhFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+
+@keyframes rhPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rhPulseRing {
+  0% { box-shadow: 0 0 0 0 rgba(0, 137, 123, 0.45); }
+  70% { box-shadow: 0 0 0 8px rgba(0, 137, 123, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(0, 137, 123, 0); }
+}
+
+.rh-hero-visual {
+  animation: rhFloat 6.5s ease-in-out infinite;
+}
+
+.rh-panel-anim {
+  animation: rhPanelIn 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rh-pulse-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--rh-teal);
+  display: inline-block;
+  animation: rhPulseRing 2s infinite;
+}
+
+.rh-card,
+.rh-trust-card,
+.rh-price-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+.rh-card:hover,
+.rh-trust-card:hover,
+.rh-price-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--rh-shadow-md);
+  border-color: var(--rh-teal);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rh-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .rh-hero-visual,
+  .rh-panel-anim,
+  .rh-pulse-dot {
+    animation: none;
+  }
+}

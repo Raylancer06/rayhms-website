@@ -210,6 +210,41 @@ export default function HomePage() {
   const [waNumber, setWaNumber] = useState("918318270300");
   const [waDisplay, setWaDisplay] = useState("+91 83182 70300");
   const [salesEmail, setSalesEmail] = useState("sales@rayhms.com");
+  const [scrollPct, setScrollPct] = useState(0);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 24);
+      const docH = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollPct(docH > 0 ? Math.min(100, Math.round((y / docH) * 100)) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const els = document.querySelectorAll(".rh-reveal");
+    if (!("IntersectionObserver" in window)) {
+      els.forEach((el) => el.classList.add("is-visible"));
+      return;
+    }
+    const obs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-visible");
+            obs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
+    );
+    els.forEach((el) => obs.observe(el));
+    return () => obs.disconnect();
+  }, []);
 
   useEffect(() => {
     fetch("/api/settings")
@@ -319,6 +354,8 @@ export default function HomePage() {
 
   return (
     <>
+      <div className="rh-scroll-progress" style={{ width: `${scrollPct}%` }} aria-hidden="true" />
+
       {/* Top Clinical Announcement Strip */}
       <div className="rh-topbar">
         <span className="rh-topbar-badge">2026 Indian HMS + ERP</span>
@@ -327,7 +364,7 @@ export default function HomePage() {
       </div>
 
       {/* Native White Sticky Header — Seamless RayHMS Logo */}
-      <header className="rh-header">
+      <header className={`rh-header ${isScrolled ? "is-scrolled" : ""}`}>
         <div className="container rh-nav-wrap">
           <a href="#" className="rh-logo-link" aria-label="RayHMS Home">
             <Image src="/assets/rayhms-logo.png" alt="RayHMS Hospital Management System" width={165} height={44} priority />
@@ -364,7 +401,7 @@ export default function HomePage() {
             <div className="rh-hero-grid">
               <div>
                 <div className="rh-eyebrow-pill">
-                  ✦ All-in-One Indian Healthcare OS, ERP &amp; Branded Website
+                  <span className="rh-pulse-dot" /> All-in-One Indian Healthcare OS, ERP &amp; Branded Website
                 </div>
                 <h1>
                   The Smarter Way to Run Your{" "}
@@ -443,14 +480,14 @@ export default function HomePage() {
         {/* SECTION: BUILT FOR EVERY ROLE IN YOUR HOSPITAL */}
         <section className="rh-section">
           <div className="container">
-            <div className="rh-sec-head">
+            <div className="rh-sec-head rh-reveal">
               <span className="rh-eyebrow">Built for Every Role &amp; Department</span>
               <h2>One Unified System for Doctors, Nurses, Pharmacy &amp; Accounts</h2>
               <p>Role-based cloud access ensures every team member sees only what they need, across desktops, tablets, and phones.</p>
             </div>
             <div className="rh-grid-4">
-              {FACILITY_ROLES.map((r) => (
-                <div key={r.badge} className="rh-card">
+              {FACILITY_ROLES.map((r, idx) => (
+                <div key={r.badge} className={`rh-card rh-reveal rh-delay-${(idx % 4) + 1}`}>
                   <span className="rh-tag" style={{ marginBottom: 10, display: "inline-block" }}>{r.badge}</span>
                   <h3 style={{ fontSize: 17, marginBottom: 8 }}>{r.title}</h3>
                   <p style={{ fontSize: 13.5, color: "var(--rh-muted)", margin: 0 }}>{r.desc}</p>
@@ -491,7 +528,7 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="rh-shell">
+            <div className="rh-shell rh-reveal">
               <div className="rh-shell-bar">
                 <div className="rh-dots">
                   <span style={{ background: "#ef4444" }} />
@@ -507,7 +544,7 @@ export default function HomePage() {
               </div>
 
               {engineMode === "front" ? (
-                <div className="rh-grid-2">
+                <div key="engine-front" className="rh-grid-2 rh-panel-anim">
                   <div>
                     <span className="rh-eyebrow">Engine 1 · Public Hospital Website</span>
                     <h3 style={{ fontSize: 25, marginBottom: 10 }}>
@@ -601,8 +638,8 @@ export default function HomePage() {
             </div>
 
             <div className="rh-grid-3">
-              {MODULES_12.map((m) => (
-                <article key={m.title} className="rh-mod-card">
+              {MODULES_12.map((m, idx) => (
+                <article key={m.title} className={`rh-mod-card rh-reveal rh-delay-${(idx % 3) + 1}`}>
                   <div className="rh-mod-icon" aria-hidden="true">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                       <path d="M12 4v16M4 12h16" />
@@ -638,10 +675,10 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="rh-shell">
+            <div className="rh-shell rh-reveal">
               {/* TAB 1: EMR */}
               {sandboxTab === "emr" && (
-                <div>
+                <div key="sb-emr" className="rh-panel-anim">
                   <div className="rh-shell-bar">
                     <div>
                       <span className="rh-eyebrow">Clinical Desk Experience</span>
@@ -736,7 +773,7 @@ export default function HomePage() {
 
               {/* TAB 2: BED MATRIX */}
               {sandboxTab === "bed" && (
-                <div>
+                <div key="sb-bed" className="rh-panel-anim">
                   <div className="rh-shell-bar">
                     <div>
                       <span className="rh-eyebrow">Inpatient Census Control</span>
@@ -788,7 +825,7 @@ export default function HomePage() {
 
               {/* TAB 3: DUAL GST */}
               {sandboxTab === "gst" && (
-                <div>
+                <div key="sb-gst" className="rh-panel-anim">
                   <div className="rh-shell-bar">
                     <div>
                       <span className="rh-eyebrow">Section 31 &amp; Rule 46 Compliant</span>
@@ -857,7 +894,7 @@ export default function HomePage() {
 
               {/* TAB 4: WAITING ROOM VOICE TV */}
               {sandboxTab === "queue" && (
-                <div>
+                <div key="sb-queue" className="rh-panel-anim">
                   <div className="rh-shell-bar">
                     <div>
                       <span className="rh-eyebrow">Front-Lobby Atmosphere</span>
@@ -894,7 +931,7 @@ export default function HomePage() {
 
               {/* TAB 5: WHATSAPP BOT */}
               {sandboxTab === "wa" && (
-                <div>
+                <div key="sb-wa" className="rh-panel-anim">
                   <div className="rh-shell-bar">
                     <div>
                       <span className="rh-eyebrow">Meta Cloud API Automation</span>
@@ -947,7 +984,7 @@ export default function HomePage() {
               <h2>RayHMS vs. Legacy Software &amp; Generic Scripts</h2>
               <p>Everything you need for Indian clinical compliance, ERP, and online patient growth in one place.</p>
             </div>
-            <div className="rh-table-wrap">
+            <div className="rh-table-wrap rh-reveal">
               <table className="rh-table">
                 <thead>
                   <tr>
@@ -980,7 +1017,7 @@ export default function HomePage() {
               <h2>Calculate Your Hospital&apos;s Annual ROI</h2>
               <p>Estimate unbilled pharmacy leakage recovered and staff hours saved each year.</p>
             </div>
-            <div className="rh-shell rh-grid-2">
+            <div className="rh-shell rh-grid-2 rh-reveal">
               <div style={{ display: "grid", gap: 18 }}>
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, marginBottom: 6 }}>
