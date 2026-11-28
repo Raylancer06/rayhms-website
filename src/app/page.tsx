@@ -18,12 +18,27 @@ export default function HomePage() {
   const [demoPhone, setDemoPhone] = useState("");
   const [demoEmail, setDemoEmail] = useState("");
   const [demoPlan, setDemoPlan] = useState("Hospital Pro SaaS (₹6,999/mo)");
-  const [demoSubmitted, setDemoSubmitted] = useState<{ name: string; hosp: string } | null>(null);
+  const [demoSubmitted, setDemoSubmitted] = useState<{ name: string; hosp: string; emailSent?: boolean } | null>(null);
+  const [submitting, setSubmitting] = useState<boolean>(false);
   const [waOpen, setWaOpen] = useState<boolean>(false);
   const [waText, setWaText] = useState<string>("Hi RayHMS team, I would like to book a live demo.");
 
-  const waNumber = "918318270300";
-  const salesEmail = "sales@rayhms.com";
+  const [waNumber, setWaNumber] = useState<string>("918318270300");
+  const [waDisplay, setWaDisplay] = useState<string>("+91 83182 70300");
+  const [salesEmail, setSalesEmail] = useState<string>("sales@rayhms.com");
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d.settings) {
+          setWaNumber(d.settings.whatsappNumber || "918318270300");
+          setWaDisplay(d.settings.whatsappDisplay || "+91 83182 70300");
+          setSalesEmail(d.settings.salesEmail || "sales@rayhms.com");
+        }
+      })
+      .catch(() => {});
+  }, []);
 
   const openWhatsApp = (msg: string) => {
     const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
@@ -57,16 +72,30 @@ export default function HomePage() {
   const grandTotal = safeOpd + safePharma + gstTax;
   const halfTax = (gstTax / 2).toFixed(2);
 
-  const handleDemoSubmit = (e: React.FormEvent) => {
+  const handleDemoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const subject = `RayHMS Demo Request — ${demoHosp}`;
-    const body = `Hospital/Clinic: ${demoHosp}\nContact Name: ${demoName}\nMobile/WhatsApp: ${demoPhone}\nEmail: ${demoEmail}\nPlan Interest: ${demoPlan}`;
-    window.location.href = `mailto:${salesEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    setDemoSubmitted({ name: demoName, hosp: demoHosp });
-    setDemoHosp("");
-    setDemoName("");
-    setDemoPhone("");
-    setDemoEmail("");
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/inquiries", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          hospitalName: demoHosp,
+          contactName: demoName,
+          phone: demoPhone,
+          email: demoEmail,
+          plan: demoPlan,
+        }),
+      });
+      const data = await res.json();
+      setDemoSubmitted({ name: demoName, hosp: demoHosp, emailSent: Boolean(data?.inquiry?.emailSent) });
+      setDemoHosp("");
+      setDemoName("");
+      setDemoPhone("");
+      setDemoEmail("");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -460,8 +489,8 @@ export default function HomePage() {
                 <strong>Raylancer Services OPC Private Limited</strong><br />
                 Product: <a href="https://rayhms.com" style={{ color: "var(--rh-teal)" }}>rayhms.com</a> &bull; Company:{" "}
                 <a href="https://raylancer.com" target="_blank" rel="noopener noreferrer" style={{ color: "var(--rh-teal)" }}>raylancer.com</a><br />
-                Email: <a href="mailto:sales@rayhms.com" style={{ color: "var(--rh-teal)", fontWeight: 600 }}>sales@rayhms.com</a> &bull; WhatsApp:{" "}
-                <a href="https://wa.me/918318270300" target="_blank" rel="noopener noreferrer" style={{ color: "#15803D", fontWeight: 600 }}>+91 83182 70300</a>
+                Email: <a href={`mailto:${salesEmail}`} style={{ color: "var(--rh-teal)", fontWeight: 600 }}>{salesEmail}</a> &bull; WhatsApp:{" "}
+                <a href={`https://wa.me/${waNumber}`} target="_blank" rel="noopener noreferrer" style={{ color: "#15803D", fontWeight: 600 }}>{waDisplay}</a>
               </p>
             </div>
           </div>
@@ -506,8 +535,8 @@ export default function HomePage() {
                   </select>
                 </div>
               </div>
-              <button type="submit" className="rh-btn rh-btn-primary" style={{ width: "100%" }}>
-                Request Live Demo
+              <button type="submit" disabled={submitting} className="rh-btn rh-btn-primary" style={{ width: "100%" }}>
+                {submitting ? "Submitting..." : "Request Live Demo"}
               </button>
             </form>
           </div>
@@ -567,9 +596,10 @@ export default function HomePage() {
               <ul>
                 <li><a href="https://raylancer.com" target="_blank" rel="noopener noreferrer">Raylancer Services OPC Private Limited</a></li>
                 <li><a href="https://rayhms.com">rayhms.com</a></li>
-                <li><a href="mailto:sales@rayhms.com">sales@rayhms.com</a></li>
-                <li><a href="https://wa.me/918318270300" target="_blank" rel="noopener noreferrer">WhatsApp: +91 83182 70300</a></li>
+                <li><a href={`mailto:${salesEmail}`}>{salesEmail}</a></li>
+                <li><a href={`https://wa.me/${waNumber}`} target="_blank" rel="noopener noreferrer">WhatsApp: {waDisplay}</a></li>
                 <li><a href="#demo">Book Live Demo</a></li>
+                <li><a href="/admin">Admin Inquiry Panel</a></li>
               </ul>
             </div>
           </div>
