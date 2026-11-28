@@ -40,94 +40,117 @@ const INITIAL_BEDS: BedItem[] = [
   { id: "GEN-08", type: "gen", status: "vacant" },
 ];
 
+const FACILITY_ROLES = [
+  {
+    badge: "Doctors & Specialists",
+    title: "10-Second e-Rx & Clinical EMR",
+    desc: "Pre-loaded Indian drug catalog (Dolo, Pan-D, Augmentin), 1-click dosage schedules, vitals history, and instant WhatsApp PDF Rx.",
+  },
+  {
+    badge: "Reception & Front Desk",
+    title: "OPD Queue, Tokens & Voice TV",
+    desc: "Manage walk-ins and online website bookings together with automated waiting room TV token display and voice announcements.",
+  },
+  {
+    badge: "Pharmacy & Diagnostics",
+    title: "FEFO Batch Stock & NABL Lab",
+    desc: "Convert prescriptions to GST pharmacy bills in 1 click, track batch expiry, and dispatch QR-verified lab PDFs on WhatsApp.",
+  },
+  {
+    badge: "Accounts, HR & Directors",
+    title: "GST, Payroll (PF/ESI) & MIS",
+    desc: "Dual-engine 0% clinical + 12% pharmacy GST, GSTR-1 export, doctor payouts, staff PF/ESI/PT/TDS payroll, and multi-branch MIS.",
+  },
+];
+
 const MODULES_12 = [
   {
-    title: "1. OPD & Rapid EMR Prescriptions",
-    desc: "10-second prescription writing with preloaded Indian drug directory (Dolo 650, Pan-D, Augmentin) and 1-click dosage schedules.",
+    title: "1. OPD & 10-Second Rapid EMR",
+    desc: "Fast prescription writing with preloaded Indian drug directory (Dolo 650, Pan-D, Augmentin), vitals tracking, and Hindi/English dosage timings.",
     tags: ["600+ Indian Rx", "Vitals Log", "WhatsApp Rx"],
   },
   {
     title: "2. IPD & Visual Bed Matrix",
-    desc: "Color-coded occupancy tracking across General, Semi-Private, ICU, CCU, and NICU wards with unified admission-to-discharge billing.",
+    desc: "Color-coded occupancy across General, Semi-Private, ICU, CCU, and NICU wards with nursing station notes and unified final discharge billing.",
     tags: ["Live Census", "Bed Transfers", "Nursing Logs"],
   },
   {
-    title: "3. Dual-Engine Indian GST Invoicing",
-    desc: "Separates Nil-rated clinical care (SAC 9993, 0%) from taxable retail pharmacy (HSN 3004, 12%) with sequential FY numbering.",
+    title: "3. Dual-Engine Indian GST Billing",
+    desc: "Separates Nil-rated clinical care (SAC 9993, 0%) from taxable retail pharmacy (HSN 3004, 12%) with April 1st sequential FY invoice numbers.",
     tags: ["SAC 9993 0%", "HSN 3004 12%", "GSTR-1 & Tally"],
   },
   {
-    title: "4. Pharmacy & Batch Inventory POS",
-    desc: "One-click conversion from OPD digital prescription to retail pharmacy bill with batch expiry alerts and low-stock reorder flags.",
-    tags: ["Barcode POS", "FEFO Expiry", "Thermal Print"],
+    title: "4. Pharmacy & FEFO Batch Inventory",
+    desc: "1-click conversion from OPD digital Rx to pharmacy POS bill with FEFO batch expiry alerts, supplier purchase orders, and reorder flags.",
+    tags: ["Barcode POS", "FEFO Expiry", "Vendor POs"],
   },
   {
-    title: "5. Pathology & Diagnostic LIMS",
-    desc: "NABL-style templates for CBC, LFT, KFT, and USG with automatic out-of-range flags and direct WhatsApp PDF dispatch.",
+    title: "5. Pathology & Radiology LIMS",
+    desc: "NABL-style templates for CBC, LFT, KFT, and USG with automatic out-of-range highlights and direct WhatsApp PDF report delivery.",
     tags: ["NABL Reports", "QR Verified PDF", "Lab Queue"],
   },
   {
     title: "6. Operation Theatre & Anaesthesia",
-    desc: "OT table scheduling, surgeon & anaesthetist rosters, PAC clearance, intra-op vitals charts, and surgical consent archives.",
+    desc: "OT table scheduling, surgeon & anaesthetist rosters, PAC clearance, intra-operative vitals charts, and digital surgical consent archives.",
     tags: ["OT Roster", "PAC Notes", "Consent Logs"],
   },
   {
     title: "7. Lobby Queue TV & Voice Calling",
-    desc: "Live waiting room display on any Smart TV or monitor with browser-native voice announcer calling tokens in Indian English.",
+    desc: "Eliminates crowded corridors by turning any Smart TV into a live queue board with automated voice callouts for each consultation room.",
     tags: ["Smart TV Feed", "Voice Speech API", "Zero Hardware"],
   },
   {
     title: "8. TPA, Mediclaim & Ayushman (PM-JAY)",
-    desc: "Cashless pre-authorization logging, patient co-pay split billing, corporate debtor ledgers, and PM-JAY package mapping.",
+    desc: "Cashless pre-authorization logging, patient co-pay split billing, corporate debtor ledgers, and NHA Ayushman Bharat package workflows.",
     tags: ["Pre-Auth Forms", "Co-Pay Split", "PM-JAY Ledger"],
   },
   {
-    title: "9. Blood Bank & Component Stock",
-    desc: "ABO & Rh stock matrix, donor eligibility logging, PRBC/FFP/Platelets component tracking, and cross-matching audit trails.",
-    tags: ["ABO/Rh Matrix", "FFP & Platelets", "Donor Logs"],
+    title: "9. HR, Attendance & Statutory Payroll",
+    desc: "Complete hospital ERP for staff attendance, shift rosters, and Indian statutory payroll compliant with PF, ESI, PT, and TDS deductions.",
+    tags: ["PF & ESI", "PT & TDS", "Shift Rosters"],
   },
   {
-    title: "10. Emergency Triage & Ambulance",
-    desc: "Red / Yellow / Green triage priority scoring, ambulance trip tracking, equipment checklists, and trauma bay pre-intake.",
-    tags: ["Trauma Intake", "Triage Code", "Fleet Trips"],
+    title: "10. Blood Bank & Emergency Triage",
+    desc: "ABO/Rh component stock matrix (PRBC, FFP, Platelets), Red/Yellow/Green emergency triage scoring, and ambulance trip logs.",
+    tags: ["ABO/Rh Matrix", "Trauma Triage", "Ambulance"],
   },
   {
-    title: "11. Doctor Payouts & Commission Hub",
-    desc: "Automated commission rules on OPD consultations, IPD surgeries, and diagnostic referrals with monthly settlement statements.",
-    tags: ["Surgeon Split", "Referral Payout", "TDS Reports"],
+    title: "11. Doctor Payouts & MIS Analytics",
+    desc: "Automated surgeon & referral commission splits with monthly TDS settlement statements and real-time director MIS revenue dashboards.",
+    tags: ["Surgeon Split", "Referral Payout", "Director MIS"],
   },
   {
-    title: "12. ABDM / ABHA Digital Sandbox",
-    desc: "14-digit ABHA creation via Aadhaar/Mobile OTP, M1/M2/M3 health record linking, and HIU/HIP consent-based exchange.",
-    tags: ["14-Digit ABHA", "OTP Verify", "M1/M2/M3 Arch"],
+    title: "12. ABDM / ABHA & Custom Website",
+    desc: "14-digit ABHA creation (M1/M2/M3 ready) paired with your own custom-domain hospital website synced directly to reception.",
+    tags: ["14-Digit ABHA", "yourhospital.com", "Online Booking"],
   },
 ];
 
 const COMPARISON_ROWS = [
-  ["Dual-Engine Indian GST (0% Exempt + 12% Retail)", "Manual / Spreadsheet calculation", "Flat % tax (Fails in India)", "Automatic line-item split + GSTR-1"],
-  ["Public Hospital Website on Custom Domain", "Not included (Separate agency)", "Generic static template", "Branded website + Live OPD sync"],
-  ["WhatsApp e-Prescription & Report Delivery", "None (Paper prints only)", "SMS / Third-party add-on", "Official Meta WhatsApp Cloud API"],
+  ["Dual-Engine Indian GST (0% Exempt + 12% Retail)", "Manual / Spreadsheet work", "Flat % tax (Fails in India)", "Automatic line-item split + GSTR-1"],
+  ["Public Hospital Website on Custom Domain", "Not included (Hire agency)", "Generic static template", "Branded website + Live OPD sync"],
+  ["WhatsApp e-Prescription & Report Delivery", "None (Paper prints only)", "SMS / Paid add-on", "Official Meta WhatsApp Cloud API"],
+  ["HR, Payroll (PF/ESI/PT/TDS) & Vendor POs", "Separate accounting tool", "Missing", "Built-in Hospital ERP + MIS"],
   ["Waiting Room TV Queue & Voice Calling", "Expensive separate hardware", "Static table", "Interactive Smart TV voice caller"],
-  ["Pre-Seeded Indian Drug Catalog", "Manual entry by doctor", "Empty / Foreign medicines", "600+ Indian brands & generics ready"],
   ["Per-Invoice Throttling / Wallet Locks", "No meters", "Prepaid wallet per bill", "Unlimited bills (Zero lockouts)"],
 ];
 
 const FAQS = [
   {
     q: "Do I need to buy expensive servers or specialized hardware?",
-    a: "No. RayHMS runs on high-availability cloud infrastructure. You can use existing Windows desktops, Macs, iPads, Android tablets, or phones, and print on any standard laser, inkjet, or 2-inch/3-inch ESC/POS thermal receipt printer.",
+    a: "Not at all. RayHMS runs securely on the cloud. Use any existing Windows PC, Mac, tablet, or mobile phone, and print on standard laser, inkjet, or 2-inch/3-inch ESC/POS thermal receipt printers.",
   },
   {
-    q: "How does the custom domain website package work?",
-    a: "Every package includes deployment under your hospital's custom domain (e.g., yourhospital.com) with SSL. Patients view your doctors, departments, and book appointments online that sync directly into your reception desk.",
+    q: "Will my hospital get its own website under our domain?",
+    a: "Yes! Every package includes a custom domain (yourhospital.com) with a modern patient website displaying your doctors, departments, and online appointment requests synced directly to reception.",
   },
   {
-    q: "Is the GST billing compliant with Indian healthcare tax laws?",
-    a: "Yes. Clinical consultations, surgeries, and standard bed charges under SAC 9993 are Nil-rated (0% GST Exempt), while retail pharmacy items under HSN 3004 split accurately into CGST/SGST or IGST with April 1st FY invoice resets.",
+    q: "Is the billing compliant with Indian GST and CA audits?",
+    a: "Yes. Clinical consultations and beds under SAC 9993 are Nil-rated (0% GST Exempt), while retail pharmacy under HSN 3004 splits accurately into CGST/SGST or IGST with April 1st sequential FY invoice numbers and 1-click GSTR-1/Tally exports.",
   },
   {
-    q: "How does WhatsApp delivery function without getting flagged?",
-    a: "RayHMS uses Meta's official WhatsApp Business Cloud API for patient-triggered utility messages (e-Prescriptions, appointment confirmations, and lab report PDFs), ensuring high deliverability and compliance.",
+    q: "How long does setup and staff training take?",
+    a: "Your custom hospital website and RayHMS cloud workspace are configured and live within 24 to 48 hours, with remote staff onboarding for reception, doctors, pharmacy, and billing.",
   },
 ];
 
@@ -245,7 +268,6 @@ export default function HomePage() {
     }
   };
 
-  // Sandbox 4 Voice Call (Web Audio Chime + Web Speech API, zero external CDN)
   const playQueueVoiceCall = () => {
     const nextToken = tvToken + 1;
     setTvToken(nextToken);
@@ -267,7 +289,7 @@ export default function HomePage() {
         });
       }
     } catch {
-      // Audio playback blocked by browser policy
+      // Audio blocked by browser
     }
     if (typeof window !== "undefined" && "speechSynthesis" in window) {
       window.speechSynthesis.cancel();
@@ -297,45 +319,40 @@ export default function HomePage() {
 
   return (
     <>
-      {/* Top Announcement Bar */}
-      <div className="rh-announce">
-        <span className="rh-announce-pill">2026 Enterprise Release</span>
-        <span>Dual-Engine Indian GST (SAC 9993 + HSN 3004) &amp; Meta WhatsApp Cloud API live.</span>
+      {/* Top Clinical Announcement Strip */}
+      <div className="rh-topbar">
+        <span className="rh-topbar-badge">2026 Indian HMS + ERP</span>
+        <span>Dual-Engine Indian GST (SAC 9993 + HSN 3004), HR/Payroll (PF/ESI) &amp; Meta WhatsApp API live.</span>
         <a href="#interactive-suite">Try Live Interactive Sandboxes →</a>
       </div>
 
-      {/* Sticky Glass Navigation */}
+      {/* Native White Sticky Header — Seamless RayHMS Logo */}
       <header className="rh-header">
-        <div className="container">
-          <div className="rh-nav-shell">
-            <a href="#" className="rh-logo-link" aria-label="RayHMS Home">
-              <span className="rh-logo-badge">
-                <Image src="/assets/rayhms-logo.png" alt="RayHMS Logo" width={132} height={32} priority />
-              </span>
-              <span className="rh-logo-tag">Enterprise</span>
-            </a>
+        <div className="container rh-nav-wrap">
+          <a href="#" className="rh-logo-link" aria-label="RayHMS Home">
+            <Image src="/assets/rayhms-logo.png" alt="RayHMS Hospital Management System" width={165} height={44} priority />
+          </a>
 
-            <ul className="rh-nav">
-              <li><a href="#double-engine">Double Engine</a></li>
-              <li><a href="#all-modules">12 Modules</a></li>
-              <li><a href="#interactive-suite">Live Sandboxes</a></li>
-              <li><a href="#comparison-matrix">Why RayHMS</a></li>
-              <li><a href="#pricing">Pricing</a></li>
-              <li><a href="#compliance">FAQ</a></li>
-            </ul>
+          <ul className="rh-nav">
+            <li><a href="#double-engine">Double Engine</a></li>
+            <li><a href="#all-modules">12 Modules</a></li>
+            <li><a href="#interactive-suite">Live Sandboxes</a></li>
+            <li><a href="#comparison-matrix">Why RayHMS</a></li>
+            <li><a href="#pricing">Pricing</a></li>
+            <li><a href="#compliance">FAQ</a></li>
+          </ul>
 
-            <div className="rh-nav-actions">
-              <button
-                type="button"
-                onClick={() => openWhatsApp("Hello RayHMS team, I would like a live demo of the hospital system.")}
-                className="rh-btn rh-btn-wa"
-              >
-                WhatsApp Desk
-              </button>
-              <button type="button" onClick={() => openDemoModal()} className="rh-btn rh-btn-primary">
-                Book Live Demo →
-              </button>
-            </div>
+          <div className="rh-nav-actions">
+            <button
+              type="button"
+              onClick={() => openWhatsApp("Hello RayHMS team, I would like a live demo of the hospital system.")}
+              className="rh-btn rh-btn-outline"
+            >
+              WhatsApp Desk
+            </button>
+            <button type="button" onClick={() => openDemoModal()} className="rh-btn rh-btn-primary">
+              Book Free Demo
+            </button>
           </div>
         </div>
       </header>
@@ -346,37 +363,37 @@ export default function HomePage() {
           <div className="container">
             <div className="rh-hero-grid">
               <div>
-                <div className="rh-pill">
-                  <span className="rh-dot-live" />
-                  Turnkey Healthcare OS &amp; Branded Hospital Website
+                <div className="rh-eyebrow-pill">
+                  ✦ All-in-One Indian Healthcare OS, ERP &amp; Branded Website
                 </div>
                 <h1>
-                  The Complete <span className="rh-grad-text">Operating System</span> &amp; Branded Website for Modern Hospitals.
+                  The Smarter Way to Run Your{" "}
+                  <span className="rh-grad-accent">Hospital, Clinic &amp; Pharmacy.</span>
                 </h1>
                 <p className="rh-hero-sub">
-                  Run OPD consultations, IPD bed allocations, dual-engine Indian GST billing, and retail pharmacy with zero paperwork — while giving your hospital an executive patient portal under your own domain (<strong style={{ color: "#e2e8f0" }}>yourhospital.com</strong>) in under 48 hours.
+                  Manage OPD, IPD bed matrix, dual-engine Indian GST billing, pathology LIMS, and PF/ESI payroll in one unified cloud OS — while launching your hospital&apos;s own patient website (<strong style={{ color: "var(--rh-navy)" }}>yourhospital.com</strong>) in 48 hours.
                 </p>
 
                 <div className="rh-cta-row">
                   <button type="button" onClick={() => openDemoModal()} className="rh-btn rh-btn-primary rh-btn-lg">
                     Book a Live 1-on-1 Demo
                   </button>
-                  <a href="#interactive-suite" className="rh-btn rh-btn-glass rh-btn-lg">
+                  <a href="#interactive-suite" className="rh-btn rh-btn-outline rh-btn-lg">
                     Launch Interactive Sandbox
                   </a>
                 </div>
               </div>
 
-              <div className="glass-glow rh-hero-media">
+              <div className="rh-hero-visual">
                 <Image
                   src="/assets/hero-3d.jpg"
-                  alt="RayHMS Cloud Hospital Operating System Dashboard and Branded Hospital Website Preview"
+                  alt="RayHMS Cloud Hospital Operating System and Branded Hospital Website Platform"
                   width={680}
                   height={460}
                   className="rh-hero-img"
                   priority
                 />
-                <div className="rh-float-stat">
+                <div className="rh-hero-kpi-bar">
                   <div>
                     <strong>SAC 9993 + HSN</strong>
                     <small>Dual Indian GST</small>
@@ -393,29 +410,29 @@ export default function HomePage() {
               </div>
             </div>
 
-            {/* 6-Item Trust Strip */}
+            {/* 6-Item Clinical Trust Strip */}
             <div className="rh-trust-grid">
-              <div className="glass-panel rh-trust-card">
+              <div className="rh-trust-card">
                 <strong>Dual Indian GST</strong>
                 <span>SAC 9993 + HSN 3004</span>
               </div>
-              <div className="glass-panel rh-trust-card">
+              <div className="rh-trust-card">
                 <strong>Meta Cloud API</strong>
                 <span>Auto e-Rx on WhatsApp</span>
               </div>
-              <div className="glass-panel rh-trust-card">
+              <div className="rh-trust-card">
                 <strong>Lobby Queue TV</strong>
                 <span>Voice Token Calling</span>
               </div>
-              <div className="glass-panel rh-trust-card">
-                <strong>ABDM / ABHA</strong>
-                <span>M1/M2/M3 Ready</span>
+              <div className="rh-trust-card">
+                <strong>Hospital ERP &amp; HR</strong>
+                <span>PF / ESI / PT / TDS Payroll</span>
               </div>
-              <div className="glass-panel rh-trust-card">
+              <div className="rh-trust-card">
                 <strong>Thermal &amp; A4</strong>
                 <span>2&quot;/3&quot; ESC/POS + Laser</span>
               </div>
-              <div className="glass-panel rh-trust-card">
+              <div className="rh-trust-card">
                 <strong>Zero Hardware</strong>
                 <span>No Local Server Needed</span>
               </div>
@@ -423,76 +440,93 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* SECTION: THE DOUBLE ENGINE */}
-        <section id="double-engine" className="rh-section rh-section-band">
+        {/* SECTION: BUILT FOR EVERY ROLE IN YOUR HOSPITAL */}
+        <section className="rh-section">
           <div className="container">
             <div className="rh-sec-head">
-              <span className="rh-eyebrow">The RayHMS Architecture</span>
+              <span className="rh-eyebrow">Built for Every Role &amp; Department</span>
+              <h2>One Unified System for Doctors, Nurses, Pharmacy &amp; Accounts</h2>
+              <p>Role-based cloud access ensures every team member sees only what they need, across desktops, tablets, and phones.</p>
+            </div>
+            <div className="rh-grid-4">
+              {FACILITY_ROLES.map((r) => (
+                <div key={r.badge} className="rh-card">
+                  <span className="rh-tag" style={{ marginBottom: 10, display: "inline-block" }}>{r.badge}</span>
+                  <h3 style={{ fontSize: 17, marginBottom: 8 }}>{r.title}</h3>
+                  <p style={{ fontSize: 13.5, color: "var(--rh-muted)", margin: 0 }}>{r.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION: THE DOUBLE ENGINE */}
+        <section id="double-engine" className="rh-section rh-section-soft">
+          <div className="container">
+            <div className="rh-sec-head">
+              <span className="rh-eyebrow">The Core Differentiator · Double Engine</span>
               <h2>
-                Most vendors give you software.
-                <br />
-                <span className="rh-grad-text">RayHMS gives you an entire Digital Hospital.</span>
+                &ldquo;Most software gives you a backend.{" "}
+                <span className="rh-grad-accent">RayHMS gives you an entire Digital Hospital.</span>&rdquo;
               </h2>
               <p>
-                Stop dealing with separate web agencies for your website and software vendors for billing. RayHMS delivers both, synchronized in real time.
+                Stop paying separate web agencies for your hospital website and software vendors for billing. RayHMS delivers both, synced in real time.
               </p>
 
-              <div className="rh-toggle-bar">
+              <div className="rh-tabs-bar">
                 <button
                   type="button"
                   onClick={() => setEngineMode("front")}
                   className={`rh-tab-btn ${engineMode === "front" ? "active" : ""}`}
                 >
-                  Engine 1: Branded Patient Website
+                  Engine 1: Public Hospital Website
                 </button>
                 <button
                   type="button"
                   onClick={() => setEngineMode("back")}
                   className={`rh-tab-btn ${engineMode === "back" ? "active" : ""}`}
                 >
-                  Engine 2: Cloud Hospital Backend
+                  Engine 2: Cloud Hospital OS
                 </button>
               </div>
             </div>
 
-            <div className="glass-glow rh-sb-frame">
+            <div className="rh-shell">
               <div className="rh-shell-bar">
                 <div className="rh-dots">
-                  <span style={{ background: "#f43f5e" }} />
+                  <span style={{ background: "#ef4444" }} />
                   <span style={{ background: "#f59e0b" }} />
                   <span style={{ background: "#10b981" }} />
                 </div>
-                <div className="rh-url-pill font-mono">
+                <div className="rh-url-box font-mono">
                   {engineMode === "front"
                     ? "https://www.citycarehospital.com"
                     : "https://portal.citycarehospital.com/admin/dashboard"}
                 </div>
-                <div style={{ fontSize: 12, color: "#34d399", fontWeight: 700 }}>
-                  ● SSL Active (Custom Domain)
-                </div>
+                <span className="rh-tag">● SSL Active (Custom Domain)</span>
               </div>
 
               {engineMode === "front" ? (
-                <div className="rh-engine-grid">
+                <div className="rh-grid-2">
                   <div>
-                    <span className="rh-eyebrow">Public Hospital Presence</span>
-                    <h3 style={{ fontSize: 26, color: "#fff", marginBottom: 10 }}>
-                      A 5-Star Digital Hospital Under Your Own Domain
+                    <span className="rh-eyebrow">Engine 1 · Public Hospital Website</span>
+                    <h3 style={{ fontSize: 25, marginBottom: 10 }}>
+                      A Modern Patient Portal Under Your Own Domain
                     </h3>
-                    <p style={{ color: "var(--text-muted)", fontSize: 14 }}>
-                      Patients land directly on your branded portal, view doctor credentials and departments, and book OPD slots 24/7.
+                    <p style={{ color: "var(--rh-muted)", fontSize: 14.5 }}>
+                      Patients visit your own domain, explore doctors, departments, and specialties, and book OPD slots online that appear immediately on your reception desk.
                     </p>
                     <ul className="rh-check-ul">
-                      <li>✓ Custom domain (<code style={{ color: "var(--cyan)" }}>yourhospital.com</code>) with automatic SSL</li>
-                      <li>✓ Direct OPD booking synced straight into reception desk</li>
-                      <li>✓ SEO-ready fast pages for local Google search rankings</li>
+                      <li>✓ Custom domain (<strong>cityhospital.com</strong>) with SSL included</li>
+                      <li>✓ Mobile-responsive doctor profiles &amp; department pages</li>
+                      <li>✓ Direct online appointment booking synced to reception</li>
                     </ul>
                   </div>
-                  <div className="rh-sim-card">
+                  <div className="rh-card" style={{ background: "var(--rh-surface)" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 14 }}>
                       <div>
-                        <strong style={{ color: "#fff", display: "block" }}>City Care Multi-Specialty Hospital</strong>
-                        <small style={{ color: "var(--text-muted)" }}>Online OPD Appointment Desk</small>
+                        <strong style={{ color: "var(--rh-navy)", display: "block" }}>City Care Multi-Specialty Hospital</strong>
+                        <small style={{ color: "var(--rh-muted)" }}>Online OPD Appointment Desk</small>
                       </div>
                       <span className="rh-tag">Open Now</span>
                     </div>
@@ -506,7 +540,7 @@ export default function HomePage() {
                     </div>
                     <div className="rh-form-row" style={{ marginBottom: 14 }}>
                       <input type="text" readOnly value="Today (Walk-in Available)" className="rh-input" />
-                      <input type="text" readOnly value="11:30 AM (Token #18)" className="rh-input font-mono" style={{ color: "var(--cyan)" }} />
+                      <input type="text" readOnly value="11:30 AM (Token #18)" className="rh-input font-mono" style={{ color: "var(--rh-blue)", fontWeight: 700 }} />
                     </div>
                     <button
                       type="button"
@@ -516,35 +550,35 @@ export default function HomePage() {
                       Simulate Online Patient Booking
                     </button>
                     {frontBooked && (
-                      <p style={{ color: "#34d399", fontSize: 12, textAlign: "center", marginTop: 10, marginBottom: 0 }}>
+                      <p style={{ color: "#047857", fontSize: 12.5, textAlign: "center", marginTop: 10, marginBottom: 0, fontWeight: 600 }}>
                         ✓ Booking Confirmed! Token #18 generated &amp; pushed to Reception Desk.
                       </p>
                     )}
                   </div>
                 </div>
               ) : (
-                <div className="rh-engine-grid">
+                <div className="rh-grid-2">
                   <div>
-                    <span className="rh-eyebrow">Operational Core</span>
-                    <h3 style={{ fontSize: 26, color: "#fff", marginBottom: 10 }}>
-                      Mission-Control for Doctors, Wards &amp; Cashiers
+                    <span className="rh-eyebrow">Engine 2 · Hospital Operating System</span>
+                    <h3 style={{ fontSize: 25, marginBottom: 10 }}>
+                      Complete Clinical, Pharmacy, Billing &amp; ERP Control
                     </h3>
-                    <p style={{ color: "var(--text-muted)", fontSize: 14 }}>
-                      Handle patient admission, live bed occupancy matrix, 10-second e-Rx writing, and multi-counter cashier balancing from any device.
+                    <p style={{ color: "var(--rh-muted)", fontSize: 14.5 }}>
+                      Empower doctors, receptionists, nurses, lab technicians, and cashiers with one unified cloud system accessible from any desktop, tablet, or phone.
                     </p>
                     <ul className="rh-check-ul">
                       <li>✓ Visual IPD Bed Matrix across ICU, CCU, Private &amp; General wards</li>
-                      <li>✓ Rapid Rx with 600+ pre-seeded Indian medicines</li>
-                      <li>✓ Role-based security for Doctors, Nurses, Pharmacy &amp; Cashiers</li>
+                      <li>✓ 10-second e-Rx with 600+ pre-seeded Indian medicines</li>
+                      <li>✓ Role-based access, PF/ESI payroll, vendor POs &amp; MIS reports</li>
                     </ul>
                   </div>
-                  <div className="rh-sim-card">
+                  <div className="rh-card" style={{ padding: 12 }}>
                     <Image
                       src="/assets/abdm-cloud.jpg"
-                      alt="RayHMS Cloud Hospital Architecture and ABDM Integration"
+                      alt="RayHMS Cloud Hospital Operating System and ABDM Integration"
                       width={520}
                       height={320}
-                      style={{ width: "100%", height: "auto", borderRadius: 12 }}
+                      style={{ width: "100%", height: "auto", borderRadius: 12, display: "block" }}
                     />
                   </div>
                 </div>
@@ -557,20 +591,20 @@ export default function HomePage() {
         <section id="all-modules" className="rh-section">
           <div className="container">
             <div className="rh-sec-head">
-              <span className="rh-eyebrow">Unified Healthcare Architecture</span>
+              <span className="rh-eyebrow">Complete 12-Module Healthcare &amp; ERP Suite</span>
               <h2>
-                Every Hospital Department. <span className="rh-grad-text">Zero Fragmented Systems.</span>
+                Every Hospital Department. <span className="rh-grad-accent">Zero Fragmented Tools.</span>
               </h2>
               <p>
-                RayHMS connects all 12 operational departments into one unified clinical record so staff never enter data twice.
+                From OPD consultations and IPD wards to pathology, FEFO pharmacy, Indian GST, and PF/ESI payroll — all connected in one place.
               </p>
             </div>
 
             <div className="rh-grid-3">
               {MODULES_12.map((m) => (
-                <article key={m.title} className="glass-panel rh-mod-card">
+                <article key={m.title} className="rh-mod-card">
                   <div className="rh-mod-icon" aria-hidden="true">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
                       <path d="M12 4v16M4 12h16" />
                     </svg>
                   </div>
@@ -588,14 +622,14 @@ export default function HomePage() {
         </section>
 
         {/* SECTION: 5-TAB LIVE INTERACTIVE SANDBOX */}
-        <section id="interactive-suite" className="rh-section rh-section-band">
+        <section id="interactive-suite" className="rh-section rh-section-soft">
           <div className="container">
             <div className="rh-sec-head">
-              <span className="rh-eyebrow">Hands-On Functional Sandbox</span>
-              <h2>Experience the Core Engines Live</h2>
-              <p>Test the 10-second e-Rx builder, live IPD bed grid, dual GST split calculator, voice TV caller, and WhatsApp delivery bot.</p>
+              <span className="rh-eyebrow">Hands-On Interactive Sandbox</span>
+              <h2>Test the Core RayHMS Engines Live</h2>
+              <p>Try the 10-second e-Rx builder, live IPD bed grid, dual GST split calculator, voice TV caller, and WhatsApp bot.</p>
 
-              <div className="rh-toggle-bar">
+              <div className="rh-tabs-bar">
                 <button type="button" onClick={() => setSandboxTab("emr")} className={`rh-tab-btn ${sandboxTab === "emr" ? "active" : ""}`}>1. 10-Second e-Rx EMR</button>
                 <button type="button" onClick={() => setSandboxTab("bed")} className={`rh-tab-btn ${sandboxTab === "bed" ? "active" : ""}`}>2. Live Bed Matrix</button>
                 <button type="button" onClick={() => setSandboxTab("gst")} className={`rh-tab-btn ${sandboxTab === "gst" ? "active" : ""}`}>3. Dual Indian GST Engine</button>
@@ -604,22 +638,22 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="glass-glow rh-sb-frame">
+            <div className="rh-shell">
               {/* TAB 1: EMR */}
               {sandboxTab === "emr" && (
                 <div>
-                  <div className="rh-sb-head">
+                  <div className="rh-shell-bar">
                     <div>
                       <span className="rh-eyebrow">Clinical Desk Experience</span>
-                      <h3 style={{ color: "#fff", margin: 0 }}>Doctor Prescription Console (Indian Drug Catalog)</h3>
+                      <h3 style={{ margin: 0 }}>Doctor Prescription Console (Indian Drug Catalog)</h3>
                     </div>
                     <span className="rh-tag">EMR Fast-Write Mode</span>
                   </div>
-                  <div className="rh-sb-grid">
+                  <div className="rh-grid-2" style={{ alignItems: "start" }}>
                     <div style={{ display: "grid", gap: 14 }}>
-                      <div className="rh-sim-card" style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5 }}>
-                        <span>Patient: <strong style={{ color: "#fff" }}>Anandita Verma (F/32)</strong></span>
-                        <span className="font-mono" style={{ color: "var(--cyan)" }}>UHID: CH-2026-9041</span>
+                      <div className="rh-card" style={{ padding: 14, background: "var(--rh-surface)", display: "flex", justifyContent: "space-between", fontSize: 13 }}>
+                        <span>Patient: <strong>Anandita Verma (F/32)</strong></span>
+                        <span className="font-mono" style={{ color: "var(--rh-blue)", fontWeight: 700 }}>UHID: CH-2026-9041</span>
                       </div>
                       <div className="rh-chip-row">
                         <button type="button" className="rh-chip-btn" onClick={() => setRxList([...rxList, { name: "Dolo 650 Tablet", comp: "Paracetamol 650mg", dosage: "1-0-1", timing: "Post Meal" }])}>+ Dolo 650 (1-0-1)</button>
@@ -661,33 +695,33 @@ export default function HomePage() {
                         Save Rx &amp; Send to Patient&apos;s WhatsApp
                       </button>
                       {rxDispatched && (
-                        <div style={{ color: "#34d399", fontSize: 12.5, textAlign: "center", fontWeight: 600 }}>
+                        <div style={{ color: "#047857", fontSize: 13, textAlign: "center", fontWeight: 700 }}>
                           ✓ Prescription PDF generated &amp; dispatched via Meta WhatsApp Cloud API!
                         </div>
                       )}
                     </div>
 
-                    <div className="rh-sim-card">
-                      <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--border-subtle)", paddingBottom: 10, marginBottom: 12 }}>
+                    <div className="rh-card" style={{ background: "var(--rh-surface-alt)" }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--rh-border)", paddingBottom: 10, marginBottom: 12 }}>
                         <div>
-                          <strong style={{ color: "#fff", display: "block" }}>DR. V. K. AGGARWAL</strong>
-                          <small style={{ color: "var(--text-muted)" }}>MBBS, MD (Medicine) · Reg: MCI-48192</small>
+                          <strong style={{ color: "var(--rh-navy)", display: "block" }}>DR. V. K. AGGARWAL</strong>
+                          <small style={{ color: "var(--rh-muted)" }}>MBBS, MD (Medicine) · Reg: MCI-48192</small>
                         </div>
-                        <small className="font-mono" style={{ color: "var(--cyan)" }}>Rx #2026-OPD-9812</small>
+                        <small className="font-mono" style={{ color: "var(--rh-blue)", fontWeight: 700 }}>Rx #2026-OPD-9812</small>
                       </div>
                       <div style={{ display: "grid", gap: 8 }}>
                         {rxList.map((item, idx) => (
-                          <div key={`${item.name}-${idx}`} style={{ background: "var(--bg-surface)", padding: 10, borderRadius: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                          <div key={`${item.name}-${idx}`} style={{ background: "#ffffff", border: "1px solid var(--rh-border)", padding: 10, borderRadius: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                             <div>
-                              <strong style={{ color: "#fff", fontSize: 13 }}>{idx + 1}. {item.name}</strong>
-                              <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{item.comp} · {item.timing}</div>
+                              <strong style={{ color: "var(--rh-navy)", fontSize: 13 }}>{idx + 1}. {item.name}</strong>
+                              <div style={{ fontSize: 11.5, color: "var(--rh-muted)" }}>{item.comp} · {item.timing}</div>
                             </div>
                             <div style={{ textAlign: "right" }}>
                               <span className="rh-tag">{item.dosage}</span>
                               <button
                                 type="button"
                                 onClick={() => setRxList(rxList.filter((_, i) => i !== idx))}
-                                style={{ display: "block", marginLeft: "auto", marginTop: 4, background: "none", border: 0, color: "#fda4af", fontSize: 11, cursor: "pointer" }}
+                                style={{ display: "block", marginLeft: "auto", marginTop: 4, background: "none", border: 0, color: "#dc2626", fontSize: 11, fontWeight: 600, cursor: "pointer" }}
                               >
                                 Remove
                               </button>
@@ -703,24 +737,23 @@ export default function HomePage() {
               {/* TAB 2: BED MATRIX */}
               {sandboxTab === "bed" && (
                 <div>
-                  <div className="rh-sb-head">
+                  <div className="rh-shell-bar">
                     <div>
                       <span className="rh-eyebrow">Inpatient Census Control</span>
-                      <h3 style={{ color: "#fff", margin: 0 }}>Interactive Multi-Ward Bed Occupancy Matrix</h3>
+                      <h3 style={{ margin: 0 }}>Interactive Multi-Ward Bed Occupancy Matrix</h3>
                     </div>
                     <div className="font-mono" style={{ display: "flex", gap: 14, fontSize: 13 }}>
-                      <span style={{ color: "#fda4af", fontWeight: 700 }}>Occupied: {occupiedCount}</span>
-                      <span style={{ color: "#6ee7b7", fontWeight: 700 }}>Vacant: {vacantCount}</span>
+                      <span style={{ color: "#b91c1c", fontWeight: 700 }}>Occupied: {occupiedCount}</span>
+                      <span style={{ color: "#047857", fontWeight: 700 }}>Vacant: {vacantCount}</span>
                     </div>
                   </div>
-                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>
+                  <div className="rh-tabs-bar" style={{ marginTop: 0, marginBottom: 18 }}>
                     {(["all", "icu", "pvt", "gen"] as WardFilter[]).map((f) => (
                       <button
                         key={f}
                         type="button"
                         onClick={() => setWardFilter(f)}
                         className={`rh-tab-btn ${wardFilter === f ? "active" : ""}`}
-                        style={{ border: "1px solid var(--border-subtle)" }}
                       >
                         {f === "all" ? "All Wards (16)" : f === "icu" ? "ICU (4)" : f === "pvt" ? "Private (4)" : "General (8)"}
                       </button>
@@ -743,11 +776,11 @@ export default function HomePage() {
                         className={`rh-bed-tile ${b.status === "occupied" ? "rh-bed-occ" : "rh-bed-vac"}`}
                       >
                         <strong style={{ display: "block", fontSize: 12 }}>{b.id}</strong>
-                        <small style={{ fontSize: 10, textTransform: "uppercase" }}>{b.status}</small>
+                        <small style={{ fontSize: 10, textTransform: "uppercase", fontWeight: 700 }}>{b.status}</small>
                       </button>
                     ))}
                   </div>
-                  <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 14, marginBottom: 0 }}>
+                  <p style={{ fontSize: 12.5, color: "var(--rh-muted)", marginTop: 14, marginBottom: 0 }}>
                     Click any bed tile to toggle admission/discharge status and sync room charges to the IPD bill.
                   </p>
                 </div>
@@ -756,15 +789,15 @@ export default function HomePage() {
               {/* TAB 3: DUAL GST */}
               {sandboxTab === "gst" && (
                 <div>
-                  <div className="rh-sb-head">
+                  <div className="rh-shell-bar">
                     <div>
                       <span className="rh-eyebrow">Section 31 &amp; Rule 46 Compliant</span>
-                      <h3 style={{ color: "#fff", margin: 0 }}>Dual-Engine Split Billing (0% Clinical vs. 12% Pharmacy)</h3>
+                      <h3 style={{ margin: 0 }}>Dual-Engine Split Billing (0% Clinical vs. 12% Pharmacy)</h3>
                     </div>
                     <span className="rh-tag">FY 2026-27 · HOSP/26-27/00481</span>
                   </div>
-                  <div className="rh-sb-grid">
-                    <div style={{ display: "grid", gap: 12 }}>
+                  <div className="rh-grid-2" style={{ alignItems: "start" }}>
+                    <div style={{ display: "grid", gap: 10 }}>
                       <div className="rh-field">
                         <label>Clinical Consultation (SAC 9993 · 0% Exempt) — ₹</label>
                         <input type="number" min={0} className="rh-input font-mono" value={consultAmt} onChange={(e) => setConsultAmt(Number(e.target.value))} />
@@ -786,36 +819,36 @@ export default function HomePage() {
                       </div>
                     </div>
 
-                    <div className="rh-sim-card font-mono" style={{ display: "grid", gap: 10, fontSize: 13 }}>
-                      <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--border-subtle)", paddingBottom: 10 }}>
-                        <strong style={{ color: "#fff" }}>Live Tax Invoice Breakdown</strong>
-                        <span style={{ color: "var(--text-muted)" }}>GSTIN: 09AAACH2341M1Z5</span>
+                    <div className="rh-card font-mono" style={{ background: "var(--rh-surface-alt)", display: "grid", gap: 10, fontSize: 13 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px dashed var(--rh-border-strong)", paddingBottom: 10 }}>
+                        <strong style={{ color: "var(--rh-navy)" }}>Live Tax Invoice Breakdown</strong>
+                        <span style={{ color: "var(--rh-muted)" }}>GSTIN: 09AAACH2341M1Z5</span>
                       </div>
                       <div style={{ display: "flex", justifyContent: "space-between" }}>
-                        <span style={{ color: "var(--text-muted)" }}>Exempt Clinical Care (0% GST):</span>
-                        <span style={{ color: "#fff" }}>₹{exemptTotal.toFixed(2)}</span>
+                        <span style={{ color: "var(--rh-muted)" }}>Exempt Clinical Care (0% GST):</span>
+                        <span style={{ color: "var(--rh-navy)", fontWeight: 700 }}>₹{exemptTotal.toFixed(2)}</span>
                       </div>
                       <div style={{ display: "flex", justifyContent: "space-between" }}>
-                        <span style={{ color: "var(--text-muted)" }}>Taxable Pharmacy (HSN 3004):</span>
-                        <span style={{ color: "#fff" }}>₹{taxableTotal.toFixed(2)}</span>
+                        <span style={{ color: "var(--rh-muted)" }}>Taxable Pharmacy (HSN 3004):</span>
+                        <span style={{ color: "var(--rh-navy)", fontWeight: 700 }}>₹{taxableTotal.toFixed(2)}</span>
                       </div>
                       {gstRegion === "intra" ? (
                         <>
-                          <div style={{ display: "flex", justifyContent: "space-between", color: "var(--amber)" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", color: "var(--rh-teal)", fontWeight: 600 }}>
                             <span>CGST @ 6%:</span><span>₹{(gstTax / 2).toFixed(2)}</span>
                           </div>
-                          <div style={{ display: "flex", justifyContent: "space-between", color: "var(--amber)" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", color: "var(--rh-teal)", fontWeight: 600 }}>
                             <span>SGST @ 6%:</span><span>₹{(gstTax / 2).toFixed(2)}</span>
                           </div>
                         </>
                       ) : (
-                        <div style={{ display: "flex", justifyContent: "space-between", color: "var(--amber)" }}>
+                        <div style={{ display: "flex", justifyContent: "space-between", color: "var(--rh-teal)", fontWeight: 600 }}>
                           <span>IGST @ 12%:</span><span>₹{gstTax.toFixed(2)}</span>
                         </div>
                       )}
-                      <div style={{ display: "flex", justifyContent: "space-between", borderTop: "2px solid var(--cyan-strong)", paddingTop: 12, fontSize: 16, fontWeight: 800 }}>
-                        <span style={{ color: "#fff" }}>Net Payable:</span>
-                        <span style={{ color: "var(--teal)" }}>₹{grandGstBill.toFixed(2)}</span>
+                      <div style={{ display: "flex", justifyContent: "space-between", borderTop: "2px solid var(--rh-navy)", paddingTop: 12, fontSize: 16, fontWeight: 800 }}>
+                        <span style={{ color: "var(--rh-navy)" }}>Net Payable:</span>
+                        <span style={{ color: "var(--rh-blue)" }}>₹{grandGstBill.toFixed(2)}</span>
                       </div>
                     </div>
                   </div>
@@ -825,34 +858,34 @@ export default function HomePage() {
               {/* TAB 4: WAITING ROOM VOICE TV */}
               {sandboxTab === "queue" && (
                 <div>
-                  <div className="rh-sb-head">
+                  <div className="rh-shell-bar">
                     <div>
                       <span className="rh-eyebrow">Front-Lobby Atmosphere</span>
-                      <h3 style={{ color: "#fff", margin: 0 }}>Waiting Lounge TV Display &amp; Voice Synthesizer</h3>
+                      <h3 style={{ margin: 0 }}>Waiting Lounge TV Display &amp; Voice Synthesizer</h3>
                     </div>
                     <button type="button" onClick={playQueueVoiceCall} className="rh-btn rh-btn-primary">
                       Call Next Patient (Test Audio Voice)
                     </button>
                   </div>
                   <div className="rh-tv-shell">
-                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16, paddingBottom: 10, borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16, paddingBottom: 10, borderBottom: "1px solid rgba(255,255,255,0.14)" }}>
                       <strong style={{ color: "#e2e8f0", fontSize: 12.5 }}>● OPD CONSULTATION QUEUE DISPLAY</strong>
-                      <span className="font-mono" style={{ color: "var(--cyan)", fontWeight: 700 }}>{tvClock}</span>
+                      <span className="font-mono" style={{ color: "#5eead4", fontWeight: 700 }}>{tvClock}</span>
                     </div>
                     <div className="rh-tv-grid">
                       <div className="rh-tv-active">
                         <div>
                           <small style={{ color: "#34d399", fontWeight: 700 }}>NOW CONSULTING</small>
                           <div className="rh-tv-token">Token #{tvToken}</div>
-                          <div style={{ color: "#cbd5e1", fontSize: 13 }}>Dr. V. K. Aggarwal — Cardiology</div>
+                          <div style={{ color: "#e2e8f0", fontSize: 13 }}>Dr. V. K. Aggarwal — Cardiology</div>
                         </div>
                         <div className="rh-tv-room">Room 102</div>
                       </div>
-                      <div className="rh-sim-card" style={{ display: "grid", gap: 8 }}>
-                        <strong style={{ color: "var(--text-muted)", fontSize: 11.5 }}>UP NEXT IN QUEUE</strong>
-                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><span>Token #{tvToken + 1}</span><span style={{ color: "var(--cyan)" }}>Room 104</span></div>
-                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><span>Token #{tvToken + 2}</span><span style={{ color: "var(--cyan)" }}>Room 102</span></div>
-                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><span>Token #{tvToken + 3}</span><span style={{ color: "var(--cyan)" }}>Room 101</span></div>
+                      <div style={{ background: "rgba(255,255,255,0.06)", borderRadius: 14, padding: 18, display: "grid", gap: 8 }}>
+                        <strong style={{ color: "#94a3b8", fontSize: 11.5 }}>UP NEXT IN QUEUE</strong>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><span>Token #{tvToken + 1}</span><span style={{ color: "#5eead4" }}>Room 104</span></div>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><span>Token #{tvToken + 2}</span><span style={{ color: "#5eead4" }}>Room 102</span></div>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><span>Token #{tvToken + 3}</span><span style={{ color: "#5eead4" }}>Room 101</span></div>
                       </div>
                     </div>
                   </div>
@@ -862,16 +895,16 @@ export default function HomePage() {
               {/* TAB 5: WHATSAPP BOT */}
               {sandboxTab === "wa" && (
                 <div>
-                  <div className="rh-sb-head">
+                  <div className="rh-shell-bar">
                     <div>
                       <span className="rh-eyebrow">Meta Cloud API Automation</span>
-                      <h3 style={{ color: "#fff", margin: 0 }}>Automated WhatsApp Document &amp; Appointment Delivery</h3>
+                      <h3 style={{ margin: 0 }}>Automated WhatsApp Document &amp; Appointment Delivery</h3>
                     </div>
                     <span className="rh-tag">Official Meta Cloud API</span>
                   </div>
-                  <div className="rh-sb-grid" style={{ alignItems: "center" }}>
+                  <div className="rh-grid-2">
                     <div style={{ display: "grid", gap: 14 }}>
-                      <p style={{ color: "var(--text-soft)", margin: 0 }}>
+                      <p style={{ color: "var(--rh-muted)", margin: 0 }}>
                         RayHMS automatically generates digitally signed PDFs and delivers prescriptions, lab reports, and GST invoices directly to the patient&apos;s WhatsApp.
                       </p>
                       <div className="rh-chip-row">
@@ -882,10 +915,10 @@ export default function HomePage() {
                     </div>
                     <div className="rh-wa-phone">
                       <div className="rh-wa-phone-head">
-                        <div style={{ width: 34, height: 34, borderRadius: "50%", background: "var(--cyan-strong)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>CH</div>
+                        <div style={{ width: 34, height: 34, borderRadius: "50%", background: "#0d9488", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>CH</div>
                         <div>
                           <strong style={{ display: "block", fontSize: 13, color: "#fff" }}>City Care Hospital ✓</strong>
-                          <small style={{ fontSize: 11, color: "#94a3b8" }}>Official Patient Helpdesk</small>
+                          <small style={{ fontSize: 11, color: "#d1fae5" }}>Official Patient Helpdesk</small>
                         </div>
                       </div>
                       <div className="rh-wa-phone-body">
@@ -893,7 +926,7 @@ export default function HomePage() {
                           {waEvent === "rx" && "Dear Ramesh Gupta, your OPD e-Prescription from Dr. V. K. Aggarwal has been finalized."}
                           {waEvent === "lab" && "Dear Ramesh Gupta, your verified NABL Pathology Lab report (CBC + LFT) is ready."}
                           {waEvent === "bill" && "Dear Ramesh Gupta, thank you for your payment. Attached is your GST Tax Invoice."}
-                          <div style={{ marginTop: 10, background: "rgba(0,0,0,0.25)", padding: 8, borderRadius: 8, fontSize: 11.5 }}>
+                          <div style={{ marginTop: 10, background: "rgba(0,0,0,0.06)", padding: 8, borderRadius: 8, fontSize: 11.5, fontWeight: 600 }}>
                             📎 {waEvent === "rx" ? "Prescription_UHID_10482.pdf" : waEvent === "lab" ? "Lab_Report_NABL_4821.pdf" : "Tax_Invoice_HOSP_26_27.pdf"}
                           </div>
                         </div>
@@ -910,11 +943,11 @@ export default function HomePage() {
         <section id="comparison-matrix" className="rh-section">
           <div className="container">
             <div className="rh-sec-head">
-              <span className="rh-eyebrow">Market Reality Check</span>
-              <h2>Why Modern Hospitals Choose RayHMS</h2>
-              <p>See how RayHMS compares against legacy offline tools and generic foreign scripts.</p>
+              <span className="rh-eyebrow">Why Hospitals Switch to RayHMS</span>
+              <h2>RayHMS vs. Legacy Software &amp; Generic Scripts</h2>
+              <p>Everything you need for Indian clinical compliance, ERP, and online patient growth in one place.</p>
             </div>
-            <div className="glass-panel rh-table-wrap">
+            <div className="rh-table-wrap">
               <table className="rh-table">
                 <thead>
                   <tr>
@@ -927,9 +960,9 @@ export default function HomePage() {
                 <tbody>
                   {COMPARISON_ROWS.map((row) => (
                     <tr key={row[0]}>
-                      <td style={{ color: "#fff", fontWeight: 600 }}>{row[0]}</td>
-                      <td style={{ color: "#fda4af" }}>{row[1]}</td>
-                      <td style={{ color: "#fcd34d" }}>{row[2]}</td>
+                      <td style={{ color: "var(--rh-navy)", fontWeight: 700 }}>{row[0]}</td>
+                      <td style={{ color: "#b91c1c" }}>{row[1]}</td>
+                      <td style={{ color: "#b45309" }}>{row[2]}</td>
                       <td className="rh-col-ray">{row[3]}</td>
                     </tr>
                   ))}
@@ -940,53 +973,53 @@ export default function HomePage() {
         </section>
 
         {/* SECTION: INTERACTIVE ROI CALCULATOR */}
-        <section id="roi-calc" className="rh-section rh-section-band">
+        <section id="roi-calc" className="rh-section rh-section-soft">
           <div className="container">
             <div className="rh-sec-head">
               <span className="rh-eyebrow">Tangible Impact</span>
               <h2>Calculate Your Hospital&apos;s Annual ROI</h2>
               <p>Estimate unbilled pharmacy leakage recovered and staff hours saved each year.</p>
             </div>
-            <div className="glass-panel rh-roi-grid">
+            <div className="rh-shell rh-grid-2">
               <div style={{ display: "grid", gap: 18 }}>
                 <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, marginBottom: 6 }}>
                     <span>Average Daily OPD Footfall</span>
-                    <strong className="font-mono" style={{ color: "var(--cyan)" }}>{roiPatients} Patients / day</strong>
+                    <strong className="font-mono" style={{ color: "var(--rh-blue)" }}>{roiPatients} Patients / day</strong>
                   </div>
                   <input type="range" min={10} max={300} step={5} value={roiPatients} onChange={(e) => setRoiPatients(Number(e.target.value))} style={{ width: "100%" }} />
                 </div>
                 <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, marginBottom: 6 }}>
                     <span>Average Consultation / Procedure Fee</span>
-                    <strong className="font-mono" style={{ color: "var(--cyan)" }}>₹{roiFee}</strong>
+                    <strong className="font-mono" style={{ color: "var(--rh-blue)" }}>₹{roiFee}</strong>
                   </div>
                   <input type="range" min={200} max={3000} step={50} value={roiFee} onChange={(e) => setRoiFee(Number(e.target.value))} style={{ width: "100%" }} />
                 </div>
                 <div>
-                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13.5, marginBottom: 6 }}>
                     <span>Total Inpatient Beds</span>
-                    <strong className="font-mono" style={{ color: "var(--cyan)" }}>{roiBeds} Beds</strong>
+                    <strong className="font-mono" style={{ color: "var(--rh-blue)" }}>{roiBeds} Beds</strong>
                   </div>
                   <input type="range" min={0} max={150} step={5} value={roiBeds} onChange={(e) => setRoiBeds(Number(e.target.value))} style={{ width: "100%" }} />
                 </div>
               </div>
-              <div className="glass-glow" style={{ padding: 26, textAlign: "center" }}>
-                <span className="rh-eyebrow">Estimated Annual Value</span>
-                <div style={{ fontSize: 38, fontWeight: 900, color: "#34d399" }}>
+              <div className="rh-card" style={{ background: "var(--rh-navy)", color: "#fff", textAlign: "center" }}>
+                <span className="rh-tag">Estimated Annual Value</span>
+                <div style={{ fontSize: 40, fontWeight: 900, color: "#5eead4", margin: "10px 0 4px" }}>
                   ₹{annualSavings.toLocaleString("en-IN")}
                 </div>
-                <p style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 18 }}>
+                <p style={{ fontSize: 13, color: "#cbd5e1", marginBottom: 18 }}>
                   Saved from unbilled pharmacy &amp; manual paperwork
                 </p>
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, borderTop: "1px solid var(--border-subtle)", paddingTop: 14, marginBottom: 16 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, borderTop: "1px solid rgba(255,255,255,0.14)", paddingTop: 14, marginBottom: 18 }}>
                   <div>
-                    <strong style={{ display: "block", fontSize: 18, color: "#fff" }}>{hoursSaved} Hrs</strong>
-                    <small style={{ color: "var(--text-muted)" }}>Desk hours saved/yr</small>
+                    <strong style={{ display: "block", fontSize: 18 }}>{hoursSaved} Hrs</strong>
+                    <small style={{ color: "#cbd5e1" }}>Desk hours saved/yr</small>
                   </div>
                   <div>
-                    <strong style={{ display: "block", fontSize: 18, color: "#fff" }}>16 Days</strong>
-                    <small style={{ color: "var(--text-muted)" }}>Payback window</small>
+                    <strong style={{ display: "block", fontSize: 18 }}>16 Days</strong>
+                    <small style={{ color: "#cbd5e1" }}>Payback window</small>
                   </div>
                 </div>
                 <button type="button" onClick={() => openDemoModal()} className="rh-btn rh-btn-primary rh-btn-full">
@@ -1001,10 +1034,10 @@ export default function HomePage() {
         <section id="pricing" className="rh-section">
           <div className="container">
             <div className="rh-sec-head">
-              <span className="rh-eyebrow">Transparent Packaging</span>
+              <span className="rh-eyebrow">Transparent, Predictable Pricing</span>
               <h2>Unlimited Hospital Operations. Zero Hidden Meters.</h2>
               <p>No per-bill meters, no invoice limits, and no unexpected desk lockouts.</p>
-              <div className="rh-toggle-bar">
+              <div className="rh-tabs-bar">
                 <button type="button" onClick={() => setIsAnnual(true)} className={`rh-tab-btn ${isAnnual ? "active" : ""}`}>
                   Annual Billing (2 Months Free)
                 </button>
@@ -1014,15 +1047,15 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="rh-pricing-grid">
-              <div className="glass-panel rh-price-card">
+            <div className="rh-grid-3">
+              <div className="rh-price-card">
                 <div>
                   <span className="rh-tag">Solo / Polyclinic</span>
-                  <h3 style={{ color: "#fff", marginTop: 12 }}>Clinic &amp; OPD Suite</h3>
-                  <p style={{ fontSize: 13, color: "var(--text-muted)" }}>Best for solo practitioners, polyclinics, and diagnostic centers.</p>
+                  <h3 style={{ marginTop: 12 }}>Clinic &amp; OPD Suite</h3>
+                  <p style={{ fontSize: 13.5, color: "var(--rh-muted)" }}>Best for solo practitioners, polyclinics, and diagnostic centers.</p>
                   <div style={{ margin: "18px 0" }}>
-                    <strong style={{ fontSize: 34, color: "#fff" }}>{isAnnual ? "₹14,999" : "₹1,499"}</strong>
-                    <span style={{ color: "var(--text-muted)", fontSize: 13 }}>{isAnnual ? " / year" : " / month"}</span>
+                    <strong style={{ fontSize: 34, color: "var(--rh-navy)" }}>{isAnnual ? "₹14,999" : "₹1,499"}</strong>
+                    <span style={{ color: "var(--rh-muted)", fontSize: 13.5 }}>{isAnnual ? " / year" : " / month"}</span>
                   </div>
                   <ul className="rh-check-ul">
                     <li>✓ Branded Doctor Website on Custom Domain</li>
@@ -1032,19 +1065,19 @@ export default function HomePage() {
                     <li>✓ GST Tax Invoices &amp; Thermal Printing</li>
                   </ul>
                 </div>
-                <button type="button" onClick={() => openDemoModal("Clinic & OPD Suite (₹14,999/yr)")} className="rh-btn rh-btn-glass rh-btn-full" style={{ marginTop: 22 }}>
+                <button type="button" onClick={() => openDemoModal("Clinic & OPD Suite (₹14,999/yr)")} className="rh-btn rh-btn-outline rh-btn-full" style={{ marginTop: 22 }}>
                   Get Started
                 </button>
               </div>
 
-              <div className="glass-glow rh-price-card rh-price-featured">
+              <div className="rh-price-card rh-price-featured">
                 <div>
                   <span className="rh-eyebrow">Most Popular · 10–30 Beds</span>
-                  <h3 style={{ color: "#fff", marginTop: 6 }}>Nursing Home Suite</h3>
-                  <p style={{ fontSize: 13, color: "var(--text-soft)" }}>Complete inpatient control for maternity homes, surgical clinics, and nursing homes.</p>
+                  <h3 style={{ marginTop: 6 }}>Nursing Home Suite</h3>
+                  <p style={{ fontSize: 13.5, color: "var(--rh-muted)" }}>Complete inpatient control for maternity homes, surgical clinics, and nursing homes.</p>
                   <div style={{ margin: "18px 0" }}>
-                    <strong style={{ fontSize: 34, color: "#fff" }}>{isAnnual ? "₹29,999" : "₹2,999"}</strong>
-                    <span style={{ color: "var(--text-muted)", fontSize: 13 }}>{isAnnual ? " / year" : " / month"}</span>
+                    <strong style={{ fontSize: 34, color: "var(--rh-navy)" }}>{isAnnual ? "₹29,999" : "₹2,999"}</strong>
+                    <span style={{ color: "var(--rh-muted)", fontSize: 13.5 }}>{isAnnual ? " / year" : " / month"}</span>
                   </div>
                   <ul className="rh-check-ul">
                     <li>✓ Everything in Clinic Suite +</li>
@@ -1060,24 +1093,24 @@ export default function HomePage() {
                 </button>
               </div>
 
-              <div className="glass-panel rh-price-card">
+              <div className="rh-price-card">
                 <div>
                   <span className="rh-tag">Enterprise · 30+ Beds</span>
-                  <h3 style={{ color: "#fff", marginTop: 12 }}>Multi-Specialty Suite</h3>
-                  <p style={{ fontSize: 13, color: "var(--text-muted)" }}>For multi-counter hospitals, TPA insurance desks, and multi-branch networks.</p>
+                  <h3 style={{ marginTop: 12 }}>Multi-Specialty Suite</h3>
+                  <p style={{ fontSize: 13.5, color: "var(--rh-muted)" }}>For multi-counter hospitals, TPA insurance desks, and multi-branch networks.</p>
                   <div style={{ margin: "18px 0" }}>
-                    <strong style={{ fontSize: 34, color: "#fff" }}>{isAnnual ? "₹49,999" : "₹4,999"}</strong>
-                    <span style={{ color: "var(--text-muted)", fontSize: 13 }}>{isAnnual ? " / year" : " / month"}</span>
+                    <strong style={{ fontSize: 34, color: "var(--rh-navy)" }}>{isAnnual ? "₹49,999" : "₹4,999"}</strong>
+                    <span style={{ color: "var(--rh-muted)", fontSize: 13.5 }}>{isAnnual ? " / year" : " / month"}</span>
                   </div>
                   <ul className="rh-check-ul">
                     <li>✓ Everything in Nursing Home Suite +</li>
                     <li>✓ Multi-Counter Cashier Shift Audits</li>
                     <li>✓ TPA, Cashless &amp; Ayushman Workflows</li>
-                    <li>✓ Blood Bank, OT &amp; Ambulance Modules</li>
+                    <li>✓ HR, PF/ESI Payroll &amp; Vendor POs</li>
                     <li>✓ Dedicated Account Manager &amp; Support</li>
                   </ul>
                 </div>
-                <button type="button" onClick={() => openDemoModal("Multi-Specialty Suite (₹49,999/yr)")} className="rh-btn rh-btn-glass rh-btn-full" style={{ marginTop: 22 }}>
+                <button type="button" onClick={() => openDemoModal("Multi-Specialty Suite (₹49,999/yr)")} className="rh-btn rh-btn-outline rh-btn-full" style={{ marginTop: 22 }}>
                   Talk to Enterprise Specialist
                 </button>
               </div>
@@ -1086,22 +1119,22 @@ export default function HomePage() {
         </section>
 
         {/* SECTION: COMPLIANCE & FAQ */}
-        <section id="compliance" className="rh-section rh-section-band">
+        <section id="compliance" className="rh-section rh-section-soft">
           <div className="container">
             <div className="rh-sec-head">
               <span className="rh-eyebrow">Legal &amp; Operational Clarity</span>
-              <h2>Frequently Asked Questions &amp; Compliance</h2>
+              <h2>Frequently Asked Questions</h2>
             </div>
             <div className="rh-faq-wrap">
               {FAQS.map((item, idx) => (
-                <div key={item.q} className="glass-panel">
+                <div key={item.q} className="rh-faq-item">
                   <button
                     type="button"
                     className="rh-faq-btn"
                     onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
                   >
                     <span>{item.q}</span>
-                    <span style={{ color: "var(--cyan)" }}>{openFaq === idx ? "−" : "+"}</span>
+                    <span style={{ color: "var(--rh-blue)" }}>{openFaq === idx ? "−" : "+"}</span>
                   </button>
                   {openFaq === idx && <div className="rh-faq-body">{item.a}</div>}
                 </div>
@@ -1113,18 +1146,18 @@ export default function HomePage() {
         {/* SECTION: FINAL CTA & CONNECTED DEMO BOOKING FORM */}
         <section id="demo" className="rh-section">
           <div className="container">
-            <div className="glass-glow rh-sb-frame rh-demo-grid">
+            <div className="rh-cta-band rh-grid-2">
               <div>
-                <span className="rh-eyebrow">Live in Under 48 Hours</span>
-                <h2 style={{ fontSize: 34, color: "#fff", marginBottom: 12 }}>
+                <span className="rh-tag" style={{ marginBottom: 14, display: "inline-block" }}>Live in 24 to 48 Hours</span>
+                <h2 style={{ fontSize: 34, marginBottom: 12 }}>
                   Ready to modernize your hospital operations?
                 </h2>
-                <p style={{ color: "var(--text-soft)", marginBottom: 22 }}>
+                <p style={{ color: "#cbd5e1", marginBottom: 22 }}>
                   Book a live 15-minute walkthrough and see RayHMS configured with your custom hospital website, waiting room TV display, and GST billing.
                 </p>
-                <div style={{ display: "grid", gap: 8, fontSize: 13.5, color: "var(--text-soft)", marginBottom: 20 }}>
-                  <div>WhatsApp Direct: <strong style={{ color: "#34d399" }}>{waDisplay}</strong></div>
-                  <div>Sales &amp; Onboarding Email: <strong style={{ color: "var(--cyan)" }}>{salesEmail}</strong></div>
+                <div style={{ display: "grid", gap: 8, fontSize: 13.5, color: "#e2e8f0", marginBottom: 20 }}>
+                  <div>WhatsApp Direct: <strong style={{ color: "#5eead4" }}>{waDisplay}</strong></div>
+                  <div>Sales &amp; Onboarding Email: <strong style={{ color: "#5eead4" }}>{salesEmail}</strong></div>
                 </div>
                 <button
                   type="button"
@@ -1135,22 +1168,22 @@ export default function HomePage() {
                 </button>
               </div>
 
-              <div className="rh-sim-card">
+              <div className="rh-card">
                 {submittedInfo ? (
                   <div style={{ textAlign: "center", padding: "24px 10px" }}>
-                    <div style={{ fontSize: 34, color: "#34d399", marginBottom: 8 }}>✓</div>
-                    <h3 style={{ color: "#fff" }}>Demo Request Received!</h3>
-                    <p style={{ color: "var(--text-soft)", fontSize: 13.5 }}>
+                    <div style={{ fontSize: 34, color: "#16a34a", marginBottom: 8 }}>✓</div>
+                    <h3>Demo Request Received!</h3>
+                    <p style={{ color: "var(--rh-muted)", fontSize: 13.5 }}>
                       Thank you, <strong>{submittedInfo.name}</strong> ({submittedInfo.hosp}). Your inquiry has been routed to <strong>{salesEmail}</strong>.
                     </p>
-                    <button type="button" className="rh-btn rh-btn-glass" onClick={() => setSubmittedInfo(null)}>
+                    <button type="button" className="rh-btn rh-btn-outline" onClick={() => setSubmittedInfo(null)}>
                       Submit Another Inquiry
                     </button>
                   </div>
                 ) : (
                   <form onSubmit={handleInquirySubmit}>
-                    <h3 style={{ color: "#fff", marginBottom: 4 }}>Schedule Your 1-on-1 Demo</h3>
-                    <p style={{ fontSize: 12.5, color: "var(--cyan)", marginTop: 0, marginBottom: 16 }}>
+                    <h3 style={{ marginBottom: 4 }}>Schedule Your 1-on-1 Demo</h3>
+                    <p style={{ fontSize: 12.5, color: "var(--rh-teal)", fontWeight: 600, marginTop: 0, marginBottom: 16 }}>
                       Connected directly to {salesEmail}
                     </p>
                     <div className="rh-field">
@@ -1201,11 +1234,11 @@ export default function HomePage() {
         <div className="container">
           <div className="rh-footer-grid">
             <div>
-              <span className="rh-logo-badge" style={{ marginBottom: 12 }}>
-                <Image src="/assets/rayhms-logo.png" alt="RayHMS Logo" width={132} height={32} />
-              </span>
+              <div className="rh-footer-logo-wrap">
+                <Image src="/assets/rayhms-logo.png" alt="RayHMS Logo" width={150} height={40} />
+              </div>
               <p style={{ margin: "10px 0 0" }}>
-                Turnkey Healthcare Operating System &amp; Branded Hospital Website platform by{" "}
+                Turnkey Healthcare Operating System, Hospital ERP &amp; Branded Website platform by{" "}
                 <a href="https://raylancer.com" target="_blank" rel="noopener noreferrer">
                   Raylancer Services OPC Private Limited
                 </a>.
@@ -1230,7 +1263,7 @@ export default function HomePage() {
               </div>
             </div>
           </div>
-          <div style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: 18, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+          <div style={{ borderTop: "1px solid rgba(255,255,255,0.12)", paddingTop: 18, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
             <span>© {new Date().getFullYear()} RayHMS · Raylancer Services OPC Private Limited.</span>
             <span>rayhms.com</span>
           </div>
@@ -1240,20 +1273,20 @@ export default function HomePage() {
       {/* MODAL BOOKING POPUP */}
       {modalOpen && (
         <div className="rh-modal-backdrop" role="dialog" aria-modal="true" aria-label="Book Live Demo">
-          <div className="glass-glow rh-modal-card">
+          <div className="rh-modal-card">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              style={{ position: "absolute", top: 14, right: 16, background: "none", border: 0, color: "#94a3b8", fontSize: 22, cursor: "pointer" }}
+              style={{ position: "absolute", top: 14, right: 16, background: "none", border: 0, color: "#64748b", fontSize: 22, cursor: "pointer" }}
               aria-label="Close modal"
             >
               ×
             </button>
             {submittedInfo ? (
               <div style={{ textAlign: "center", padding: "18px 8px" }}>
-                <div style={{ fontSize: 34, color: "#34d399", marginBottom: 8 }}>✓</div>
-                <h3 style={{ color: "#fff" }}>Demo Scheduled!</h3>
-                <p style={{ color: "var(--text-soft)", fontSize: 13 }}>
+                <div style={{ fontSize: 34, color: "#16a34a", marginBottom: 8 }}>✓</div>
+                <h3>Demo Scheduled!</h3>
+                <p style={{ color: "var(--rh-muted)", fontSize: 13.5 }}>
                   Thank you, <strong>{submittedInfo.name}</strong>. Your inquiry for <strong>{submittedInfo.hosp}</strong> has been sent to <strong>{salesEmail}</strong>.
                 </p>
                 <button type="button" className="rh-btn rh-btn-primary" onClick={() => setModalOpen(false)}>
@@ -1262,8 +1295,8 @@ export default function HomePage() {
               </div>
             ) : (
               <form onSubmit={handleInquirySubmit}>
-                <h3 style={{ color: "#fff", marginBottom: 4 }}>Schedule Live 1-on-1 Walkthrough</h3>
-                <p style={{ fontSize: 12.5, color: "var(--text-muted)", marginTop: 0, marginBottom: 16 }}>
+                <h3 style={{ marginBottom: 4 }}>Schedule Live 1-on-1 Walkthrough</h3>
+                <p style={{ fontSize: 12.5, color: "var(--rh-teal)", fontWeight: 600, marginTop: 0, marginBottom: 16 }}>
                   Connected to {salesEmail} &amp; /admin dashboard
                 </p>
                 <div className="rh-field">
@@ -1311,7 +1344,7 @@ export default function HomePage() {
               <button type="button" onClick={() => setWaOpen(false)} style={{ background: "none", border: 0, color: "#fff", fontSize: 18, cursor: "pointer" }}>×</button>
             </div>
             <div style={{ padding: 14, display: "grid", gap: 10 }}>
-              <div style={{ background: "var(--bg-surface)", padding: 10, borderRadius: 10, fontSize: 12.5, color: "var(--text-soft)" }}>
+              <div style={{ background: "var(--rh-surface)", padding: 10, borderRadius: 10, fontSize: 12.5, color: "var(--rh-navy)" }}>
                 Hello! Ask us about your hospital domain, GST billing, or live sandbox demo.
               </div>
               <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -1320,7 +1353,7 @@ export default function HomePage() {
               </div>
               <div style={{ display: "flex", gap: 8 }}>
                 <input type="text" className="rh-input" value={waText} onChange={(e) => setWaText(e.target.value)} />
-                <button type="button" className="rh-btn rh-btn-primary" onClick={() => openWhatsApp(waText)}>Send</button>
+                <button type="button" className="rh-btn rh-btn-wa" onClick={() => openWhatsApp(waText)}>Send</button>
               </div>
             </div>
           </div>
