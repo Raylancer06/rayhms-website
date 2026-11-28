@@ -1,266 +1,192 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import Image from "next/image";
 
-type TourKey = "dashboard" | "gst" | "queue" | "emr" | "website";
+type EngineMode = "front" | "back";
+type SandboxTab = "emr" | "bed" | "gst" | "queue" | "wa";
+type WardFilter = "all" | "icu" | "pvt" | "gen";
+type WaEvent = "rx" | "lab" | "bill";
 
-const TOUR_ITEMS: { key: TourKey; label: string; tag: string; title: string; desc: string }[] = [
+interface RxItem {
+  name: string;
+  comp: string;
+  dosage: string;
+  timing: string;
+}
+
+interface BedItem {
+  id: string;
+  type: "icu" | "pvt" | "gen";
+  status: "occupied" | "vacant";
+}
+
+const INITIAL_BEDS: BedItem[] = [
+  { id: "ICU-01", type: "icu", status: "occupied" },
+  { id: "ICU-02", type: "icu", status: "vacant" },
+  { id: "ICU-03", type: "icu", status: "occupied" },
+  { id: "ICU-04", type: "icu", status: "vacant" },
+  { id: "PVT-101", type: "pvt", status: "occupied" },
+  { id: "PVT-102", type: "pvt", status: "vacant" },
+  { id: "PVT-103", type: "pvt", status: "occupied" },
+  { id: "PVT-104", type: "pvt", status: "occupied" },
+  { id: "GEN-01", type: "gen", status: "occupied" },
+  { id: "GEN-02", type: "gen", status: "occupied" },
+  { id: "GEN-03", type: "gen", status: "vacant" },
+  { id: "GEN-04", type: "gen", status: "occupied" },
+  { id: "GEN-05", type: "gen", status: "occupied" },
+  { id: "GEN-06", type: "gen", status: "vacant" },
+  { id: "GEN-07", type: "gen", status: "occupied" },
+  { id: "GEN-08", type: "gen", status: "vacant" },
+];
+
+const MODULES_12 = [
   {
-    key: "dashboard",
-    label: "1. Hospital OS Dashboard",
-    tag: "Engine 2 · RayHMS Cloud",
-    title: "Live OPD, IPD, Pharmacy & Collection Command Center",
-    desc: "Doctors, receptionists, nurses, and billing desks work on one real-time role-based cloud system from any desktop, tablet, or phone.",
+    title: "1. OPD & Rapid EMR Prescriptions",
+    desc: "10-second prescription writing with preloaded Indian drug directory (Dolo 650, Pan-D, Augmentin) and 1-click dosage schedules.",
+    tags: ["600+ Indian Rx", "Vitals Log", "WhatsApp Rx"],
   },
   {
-    key: "website",
-    label: "2. Custom Hospital Website",
-    tag: "Engine 1 · yourhospital.com",
-    title: "Your Branded Patient Website Synced to Reception",
-    desc: "Live on your own domain (cityhospital.com) displaying doctors, departments, and online appointment requests directly into your front desk.",
+    title: "2. IPD & Visual Bed Matrix",
+    desc: "Color-coded occupancy tracking across General, Semi-Private, ICU, CCU, and NICU wards with unified admission-to-discharge billing.",
+    tags: ["Live Census", "Bed Transfers", "Nursing Logs"],
   },
   {
-    key: "gst",
-    label: "3. Dual-Engine Indian GST",
-    tag: "100% CA & GSTR-1 Ready",
-    title: "0% Exempt Clinical + Taxable Pharmacy Auto-Split",
-    desc: "Sequential FY invoice numbers (HOSP/26-27/00001) resetting April 1st, automatic CGST/SGST/IGST split, and 1-click CA export.",
+    title: "3. Dual-Engine Indian GST Invoicing",
+    desc: "Separates Nil-rated clinical care (SAC 9993, 0%) from taxable retail pharmacy (HSN 3004, 12%) with sequential FY numbering.",
+    tags: ["SAC 9993 0%", "HSN 3004 12%", "GSTR-1 & Tally"],
   },
   {
-    key: "queue",
-    label: "4. Lobby TV & Voice Queue",
-    tag: "Zero Crowded Corridors",
-    title: "Automated Waiting Room TV Display & Voice Callouts",
-    desc: "Clear automated voice announcements ('Token Number 12, please proceed to Room 3') keep your OPD waiting area calm and orderly.",
+    title: "4. Pharmacy & Batch Inventory POS",
+    desc: "One-click conversion from OPD digital prescription to retail pharmacy bill with batch expiry alerts and low-stock reorder flags.",
+    tags: ["Barcode POS", "FEFO Expiry", "Thermal Print"],
   },
   {
-    key: "emr",
-    label: "5. 10-Second Rapid EMR",
-    tag: "WhatsApp Rx Delivery",
-    title: "Pre-Loaded Indian Drugs & Instant WhatsApp PDF Rx",
-    desc: "Search Dolo, Pan-D, Augmentin with 1-click 1-0-1 schedules, record vitals, and send clean PDF prescriptions straight to patient WhatsApp.",
+    title: "5. Pathology & Diagnostic LIMS",
+    desc: "NABL-style templates for CBC, LFT, KFT, and USG with automatic out-of-range flags and direct WhatsApp PDF dispatch.",
+    tags: ["NABL Reports", "QR Verified PDF", "Lab Queue"],
+  },
+  {
+    title: "6. Operation Theatre & Anaesthesia",
+    desc: "OT table scheduling, surgeon & anaesthetist rosters, PAC clearance, intra-op vitals charts, and surgical consent archives.",
+    tags: ["OT Roster", "PAC Notes", "Consent Logs"],
+  },
+  {
+    title: "7. Lobby Queue TV & Voice Calling",
+    desc: "Live waiting room display on any Smart TV or monitor with browser-native voice announcer calling tokens in Indian English.",
+    tags: ["Smart TV Feed", "Voice Speech API", "Zero Hardware"],
+  },
+  {
+    title: "8. TPA, Mediclaim & Ayushman (PM-JAY)",
+    desc: "Cashless pre-authorization logging, patient co-pay split billing, corporate debtor ledgers, and PM-JAY package mapping.",
+    tags: ["Pre-Auth Forms", "Co-Pay Split", "PM-JAY Ledger"],
+  },
+  {
+    title: "9. Blood Bank & Component Stock",
+    desc: "ABO & Rh stock matrix, donor eligibility logging, PRBC/FFP/Platelets component tracking, and cross-matching audit trails.",
+    tags: ["ABO/Rh Matrix", "FFP & Platelets", "Donor Logs"],
+  },
+  {
+    title: "10. Emergency Triage & Ambulance",
+    desc: "Red / Yellow / Green triage priority scoring, ambulance trip tracking, equipment checklists, and trauma bay pre-intake.",
+    tags: ["Trauma Intake", "Triage Code", "Fleet Trips"],
+  },
+  {
+    title: "11. Doctor Payouts & Commission Hub",
+    desc: "Automated commission rules on OPD consultations, IPD surgeries, and diagnostic referrals with monthly settlement statements.",
+    tags: ["Surgeon Split", "Referral Payout", "TDS Reports"],
+  },
+  {
+    title: "12. ABDM / ABHA Digital Sandbox",
+    desc: "14-digit ABHA creation via Aadhaar/Mobile OTP, M1/M2/M3 health record linking, and HIU/HIP consent-based exchange.",
+    tags: ["14-Digit ABHA", "OTP Verify", "M1/M2/M3 Arch"],
   },
 ];
 
-const FEATURE_MODULES = [
-  {
-    id: "gst-billing",
-    num: "01",
-    icon: "🧾",
-    title: "Dual-Engine Indian GST Billing",
-    points: [
-      {
-        label: "Exempt & Taxable Separation",
-        text: "Automatically applies 0% GST (Nil-rated) on clinical consultations and beds, while accurately splitting CGST/SGST/IGST on retail pharmacy items.",
-      },
-      {
-        label: "Sequential Financial Year Invoices",
-        text: "Proper audit-proof numbering resetting every April 1st (HOSP/26-27/00001).",
-      },
-      {
-        label: "CA-Ready Reports",
-        text: "1-click export of GSTR-1 summaries, HSN/SAC breakdowns, and Tally-compatible data sheets.",
-      },
-    ],
-  },
-  {
-    id: "whatsapp-engagement",
-    num: "02",
-    icon: "💬",
-    title: "WhatsApp Patient Engagement",
-    sub: "No More Lost Paperwork",
-    points: [
-      {
-        label: "Instant Digital Prescriptions",
-        text: "Doctors finalize consultations; patients receive clear, legible PDF prescriptions directly on WhatsApp.",
-      },
-      {
-        label: "Automated Notifications",
-        text: "Token booking confirmations, OPD visit reminders, and discharge summaries sent instantly.",
-      },
-      {
-        label: "Diagnostic Report Delivery",
-        text: "Share verified pathology and radiology PDFs without crowding the delivery counter.",
-      },
-    ],
-  },
-  {
-    id: "tv-queue",
-    num: "03",
-    icon: "📺",
-    title: "Waiting Room TV Display & Voice Token Calling",
-    points: [
-      {
-        label: "No More Crowded Corridors",
-        text: "Transform any lobby TV into an automated patient queue display.",
-      },
-      {
-        label: "Voice Announcements",
-        text: "Clear, automated voice callouts (\"Token Number 12, please proceed to Room 3\") to keep patient flow smooth and orderly.",
-      },
-    ],
-  },
-  {
-    id: "clinics-opd",
-    num: "04",
-    icon: "⚡",
-    title: "10-Second Rapid Prescriptions (EMR)",
-    points: [
-      {
-        label: "Pre-Loaded Indian Drug Catalog",
-        text: "Instant search and auto-complete across standard brand and generic medicines (Dolo, Pan-D, Augmentin, etc.).",
-      },
-      {
-        label: "Smart Dosage Schedules",
-        text: "Quick 1-click selections for dosage timing (1-0-1, Before Food / After Food).",
-      },
-      {
-        label: "Clinical Notes & Vitals",
-        text: "Track patient history, blood pressure, pulse, complaints, and allergies in one clean view.",
-      },
-    ],
-  },
-  {
-    id: "hospitals-ipd",
-    num: "05",
-    icon: "🏥",
-    title: "In-Patient (IPD) & Bed Management",
-    points: [
-      {
-        label: "Visual Bed Matrix",
-        text: "Live color-coded occupancy tracking across General Wards, Semi-Private, ICU, and CCU.",
-      },
-      {
-        label: "Admission to Discharge",
-        text: "Track daily doctor rounds, nursing notes, procedure charges, and unified final discharge invoices.",
-      },
-      {
-        label: "TPA & Cashless Mediclaim Ready",
-        text: "Streamlined pre-auth logging, co-payment tracking, and corporate billing ledgers.",
-      },
-    ],
-  },
-];
-
-const BEFORE_AFTER = [
-  {
-    old: "Paper prescription pads get misplaced or are illegible",
-    now: "Clean digital PDF prescriptions delivered via WhatsApp",
-  },
-  {
-    old: "Crowded reception counters and confused waiting rooms",
-    now: "Automated TV token screen with voice announcements",
-  },
-  {
-    old: "CA struggles with manual GST and pharmacy reconciliation",
-    now: "Automated dual-engine GST invoices & 1-click GSTR-1 reports",
-  },
-  {
-    old: "Separate vendors for your website and billing software",
-    now: "Everything bundled under your own domain name",
-  },
-  {
-    old: "Complex on-premise servers with expensive maintenance",
-    now: "100% cloud-hosted, secure, and accessible from any device",
-  },
-];
-
-const PRICING_PLANS = [
-  {
-    name: "Clinic & OPD Suite",
-    badge: "Solo & Polyclinics",
-    price: "₹14,999",
-    period: "/ year",
-    altPrice: "or ₹1,499 / month",
-    bestFor: "Best for solo practitioners, polyclinics, and diagnostic centers.",
-    popular: false,
-    features: [
-      "Branded Doctor / Clinic Website on Custom Domain",
-      "Unlimited OPD Patient Billing & Records",
-      "Rapid e-Prescription (EMR) Module",
-      "WhatsApp Appointment & Rx Alerts",
-      "GST Tax Invoices & Thermal Printing",
-      "Free Cloud Hosting & SSL",
-    ],
-    cta: "Book Clinic Suite Demo",
-  },
-  {
-    name: "Nursing Home Suite",
-    badge: "Most Popular",
-    price: "₹29,999",
-    period: "/ year",
-    altPrice: "or ₹2,999 / month",
-    bestFor: "Best for 10 to 30 bed hospitals, maternity homes, and surgical clinics.",
-    popular: true,
-    features: [
-      "Everything in Clinic Suite +",
-      "Full IPD & Visual Bed Management (ICU, Wards)",
-      "OT Scheduling & Nursing Station Logs",
-      "Waiting Room TV Queue & Voice Calling Display",
-      "Integrated Pharmacy & Stock Inventory",
-      "Pathology & Lab Report Generation",
-    ],
-    cta: "Book Nursing Home Demo",
-  },
-  {
-    name: "Multi-Specialty Hospital Suite",
-    badge: "30+ Beds & Chains",
-    price: "₹49,999",
-    period: "/ year",
-    altPrice: "or Custom Quote",
-    bestFor: "Best for 30+ bed multi-specialty hospitals and healthcare networks.",
-    popular: false,
-    features: [
-      "Everything in Nursing Home Suite +",
-      "Multi-Counter Billing & Cashier Drawers",
-      "TPA, Insurance & Cashless Desk Workflows",
-      "Multi-Branch Centralized Reporting",
-      "Dedicated Account Manager & Priority Phone Support",
-    ],
-    cta: "Request Enterprise Quote",
-  },
+const COMPARISON_ROWS = [
+  ["Dual-Engine Indian GST (0% Exempt + 12% Retail)", "Manual / Spreadsheet calculation", "Flat % tax (Fails in India)", "Automatic line-item split + GSTR-1"],
+  ["Public Hospital Website on Custom Domain", "Not included (Separate agency)", "Generic static template", "Branded website + Live OPD sync"],
+  ["WhatsApp e-Prescription & Report Delivery", "None (Paper prints only)", "SMS / Third-party add-on", "Official Meta WhatsApp Cloud API"],
+  ["Waiting Room TV Queue & Voice Calling", "Expensive separate hardware", "Static table", "Interactive Smart TV voice caller"],
+  ["Pre-Seeded Indian Drug Catalog", "Manual entry by doctor", "Empty / Foreign medicines", "600+ Indian brands & generics ready"],
+  ["Per-Invoice Throttling / Wallet Locks", "No meters", "Prepaid wallet per bill", "Unlimited bills (Zero lockouts)"],
 ];
 
 const FAQS = [
   {
-    q: "Do I need to buy expensive servers or special computers?",
-    a: "Not at all. RayHMS runs securely on the cloud. You can use any existing desktop, laptop, tablet, or mobile phone with an internet connection. It works with all standard laser, inkjet, and thermal receipt printers.",
+    q: "Do I need to buy expensive servers or specialized hardware?",
+    a: "No. RayHMS runs on high-availability cloud infrastructure. You can use existing Windows desktops, Macs, iPads, Android tablets, or phones, and print on any standard laser, inkjet, or 2-inch/3-inch ESC/POS thermal receipt printer.",
   },
   {
-    q: "Will my hospital get its own website?",
-    a: "Yes! Every package includes a custom domain (yourhospital.com) with a dedicated patient website where people can view your doctors, services, and request appointments online.",
+    q: "How does the custom domain website package work?",
+    a: "Every package includes deployment under your hospital's custom domain (e.g., yourhospital.com) with SSL. Patients view your doctors, departments, and book appointments online that sync directly into your reception desk.",
   },
   {
-    q: "Is this compliant with Indian GST rules?",
-    a: "Yes. RayHMS features a built-in Indian GST engine that automatically separates tax-exempt clinical services from taxable retail pharmacy items, generates sequential financial year invoice numbers, and exports GSTR-1-ready files.",
+    q: "Is the GST billing compliant with Indian healthcare tax laws?",
+    a: "Yes. Clinical consultations, surgeries, and standard bed charges under SAC 9993 are Nil-rated (0% GST Exempt), while retail pharmacy items under HSN 3004 split accurately into CGST/SGST or IGST with April 1st FY invoice resets.",
   },
   {
-    q: "How long does setup and training take?",
-    a: "Your hospital website and HMS are configured and live within 24 to 48 hours. Our team provides remote staff onboarding so your reception and clinical team can start billing on day one.",
+    q: "How does WhatsApp delivery function without getting flagged?",
+    a: "RayHMS uses Meta's official WhatsApp Business Cloud API for patient-triggered utility messages (e-Prescriptions, appointment confirmations, and lab report PDFs), ensuring high deliverability and compliance.",
   },
 ];
 
 export default function HomePage() {
-  const [activeTour, setActiveTour] = useState<TourKey>("dashboard");
-  const [opdAmt, setOpdAmt] = useState<number>(500);
-  const [pharmaAmt, setPharmaAmt] = useState<number>(200);
-  const [taxMode, setTaxMode] = useState<"intra" | "inter">("intra");
-  const [openFaq, setOpenFaq] = useState<number>(0);
+  const [engineMode, setEngineMode] = useState<EngineMode>("front");
+  const [frontBooked, setFrontBooked] = useState(false);
+  const [sandboxTab, setSandboxTab] = useState<SandboxTab>("emr");
 
+  // Sandbox 1: e-Rx
+  const [rxList, setRxList] = useState<RxItem[]>([
+    { name: "Dolo 650 Tablet", comp: "Paracetamol 650mg", dosage: "1-0-1", timing: "Post Meal" },
+  ]);
+  const [customDrug, setCustomDrug] = useState("");
+  const [customDose, setCustomDose] = useState("1-0-1");
+  const [rxDispatched, setRxDispatched] = useState(false);
+
+  // Sandbox 2: Bed Matrix
+  const [beds, setBeds] = useState<BedItem[]>(INITIAL_BEDS);
+  const [wardFilter, setWardFilter] = useState<WardFilter>("all");
+
+  // Sandbox 3: GST Engine
+  const [consultAmt, setConsultAmt] = useState(800);
+  const [bedAmt, setBedAmt] = useState(1500);
+  const [pharmaAmt, setPharmaAmt] = useState(600);
+  const [gstRegion, setGstRegion] = useState<"intra" | "inter">("intra");
+
+  // Sandbox 4: Queue TV
+  const [tvClock, setTvClock] = useState("--:--:--");
+  const [tvToken, setTvToken] = useState(24);
+
+  // Sandbox 5: WhatsApp Bot
+  const [waEvent, setWaEvent] = useState<WaEvent>("rx");
+
+  // ROI Calculator
+  const [roiPatients, setRoiPatients] = useState(50);
+  const [roiFee, setRoiFee] = useState(700);
+  const [roiBeds, setRoiBeds] = useState(20);
+
+  // Pricing & FAQ
+  const [isAnnual, setIsAnnual] = useState(true);
+  const [openFaq, setOpenFaq] = useState(0);
+
+  // Modal & Form State
+  const [modalOpen, setModalOpen] = useState(false);
   const [demoHosp, setDemoHosp] = useState("");
   const [demoName, setDemoName] = useState("");
   const [demoPhone, setDemoPhone] = useState("");
   const [demoEmail, setDemoEmail] = useState("");
-  const [demoPlan, setDemoPlan] = useState("Nursing Home Suite (₹29,999/year)");
-  const [demoMessage, setDemoMessage] = useState("");
-  const [demoSubmitted, setDemoSubmitted] = useState<{ name: string; hosp: string; emailSent?: boolean } | null>(null);
-  const [submitting, setSubmitting] = useState<boolean>(false);
+  const [demoPlan, setDemoPlan] = useState("Nursing Home Suite (₹29,999/yr)");
+  const [demoNotes, setDemoNotes] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submittedInfo, setSubmittedInfo] = useState<{ name: string; hosp: string } | null>(null);
 
-  const [waOpen, setWaOpen] = useState<boolean>(false);
-  const [waText, setWaText] = useState<string>("Hi RayHMS team, I would like to book a live 1-on-1 demo.");
-  const [waNumber, setWaNumber] = useState<string>("918318270300");
-  const [waDisplay, setWaDisplay] = useState<string>("+91 83182 70300");
-  const [salesEmail, setSalesEmail] = useState<string>("sales@rayhms.com");
+  // Dynamic Contact Settings & Floating WhatsApp
+  const [waOpen, setWaOpen] = useState(false);
+  const [waText, setWaText] = useState("Hi RayHMS team, I would like a live 1-on-1 demo.");
+  const [waNumber, setWaNumber] = useState("918318270300");
+  const [waDisplay, setWaDisplay] = useState("+91 83182 70300");
+  const [salesEmail, setSalesEmail] = useState("sales@rayhms.com");
 
   useEffect(() => {
     fetch("/api/settings")
@@ -276,48 +202,27 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
-    const reveals = document.querySelectorAll(".rh-reveal");
-    if ("IntersectionObserver" in window) {
-      const obs = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((e) => {
-            if (e.isIntersecting) {
-              e.target.classList.add("is-visible");
-              obs.unobserve(e.target);
-            }
-          });
-        },
-        { threshold: 0.08 }
-      );
-      reveals.forEach((el) => obs.observe(el));
-      return () => obs.disconnect();
-    } else {
-      reveals.forEach((el) => el.classList.add("is-visible"));
-    }
+    const updateClock = () => setTvClock(new Date().toLocaleTimeString("en-IN"));
+    updateClock();
+    const timer = setInterval(updateClock, 1000);
+    return () => clearInterval(timer);
   }, []);
 
   const openWhatsApp = (msg: string) => {
-    const url = `https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`;
-    window.open(url, "_blank", "noopener,noreferrer");
+    window.open(`https://wa.me/${waNumber}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer");
   };
 
-  const selectPlanAndScroll = (planLabel: string) => {
-    setDemoPlan(planLabel);
-    const el = document.getElementById("demo");
-    if (el) el.scrollIntoView({ behavior: "smooth" });
+  const openDemoModal = (planPrefill?: string) => {
+    if (planPrefill) setDemoPlan(planPrefill);
+    setSubmittedInfo(null);
+    setModalOpen(true);
   };
 
-  const safeOpd = Math.max(0, opdAmt || 0);
-  const safePharma = Math.max(0, pharmaAmt || 0);
-  const gstTax = safePharma * 0.12;
-  const grandTotal = safeOpd + safePharma + gstTax;
-  const halfTax = (gstTax / 2).toFixed(2);
-
-  const handleDemoSubmit = async (e: React.FormEvent) => {
+  const handleInquirySubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      const res = await fetch("/api/inquiries", {
+      await fetch("/api/inquiries", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -326,619 +231,1101 @@ export default function HomePage() {
           phone: demoPhone,
           email: demoEmail,
           plan: demoPlan,
-          message: demoMessage,
+          message: demoNotes,
         }),
       });
-      const data = await res.json();
-      setDemoSubmitted({ name: demoName, hosp: demoHosp, emailSent: Boolean(data?.inquiry?.emailSent) });
+      setSubmittedInfo({ name: demoName, hosp: demoHosp });
       setDemoHosp("");
       setDemoName("");
       setDemoPhone("");
       setDemoEmail("");
-      setDemoMessage("");
+      setDemoNotes("");
     } finally {
       setSubmitting(false);
     }
   };
 
-  const currentTour = TOUR_ITEMS.find((t) => t.key === activeTour) || TOUR_ITEMS[0];
+  // Sandbox 4 Voice Call (Web Audio Chime + Web Speech API, zero external CDN)
+  const playQueueVoiceCall = () => {
+    const nextToken = tvToken + 1;
+    setTvToken(nextToken);
+    try {
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        const ctx = new AudioCtx();
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.08, ctx.currentTime + idx * 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.12 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + idx * 0.12);
+          osc.stop(ctx.currentTime + idx * 0.12 + 0.26);
+        });
+      }
+    } catch {
+      // Audio playback blocked by browser policy
+    }
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(`Token number ${nextToken}, please proceed to Room 102.`);
+      utter.lang = "en-IN";
+      utter.rate = 0.9;
+      window.speechSynthesis.speak(utter);
+    }
+  };
+
+  // Computed GST
+  const exemptTotal = Math.max(0, consultAmt) + Math.max(0, bedAmt);
+  const taxableTotal = Math.max(0, pharmaAmt);
+  const gstTax = taxableTotal * 0.12;
+  const grandGstBill = exemptTotal + taxableTotal + gstTax;
+
+  // Computed Beds
+  const occupiedCount = beds.filter((b) => b.status === "occupied").length;
+  const vacantCount = beds.length - occupiedCount;
+  const visibleBeds = wardFilter === "all" ? beds : beds.filter((b) => b.type === wardFilter);
+
+  // Computed ROI
+  const annualOpdRev = roiPatients * roiFee * 26 * 12;
+  const annualBedRev = roiBeds * 1200 * 0.7 * 365;
+  const annualSavings = Math.round((annualOpdRev + annualBedRev) * 0.035);
+  const hoursSaved = Math.round(((roiPatients * 0.35 + roiBeds * 0.5) * 26 * 12) / 60);
 
   return (
     <>
-      {/* 1. Sticky Header */}
+      {/* Top Announcement Bar */}
+      <div className="rh-announce">
+        <span className="rh-announce-pill">2026 Enterprise Release</span>
+        <span>Dual-Engine Indian GST (SAC 9993 + HSN 3004) &amp; Meta WhatsApp Cloud API live.</span>
+        <a href="#interactive-suite">Try Live Interactive Sandboxes →</a>
+      </div>
+
+      {/* Sticky Glass Navigation */}
       <header className="rh-header">
-        <div className="container rh-nav-wrap">
-          <a href="#" className="rh-brand-lockup" aria-label="RayHMS Home">
-            <span className="rh-brand-mark">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M12 3v18M3 12h18" />
-                <rect x="3" y="3" width="18" height="18" rx="5" strokeOpacity="0.35" />
-              </svg>
-            </span>
-            <span className="rh-brand-text">
-              Ray<strong>HMS</strong>
-            </span>
-          </a>
+        <div className="container">
+          <div className="rh-nav-shell">
+            <a href="#" className="rh-logo-link" aria-label="RayHMS Home">
+              <span className="rh-logo-badge">
+                <Image src="/assets/rayhms-logo.png" alt="RayHMS Logo" width={132} height={32} priority />
+              </span>
+              <span className="rh-logo-tag">Enterprise</span>
+            </a>
 
-          <ul className="rh-nav">
-            <li><a href="#modules">Features &amp; Modules</a></li>
-            <li><a href="#clinics-opd">For Clinics (OPD)</a></li>
-            <li><a href="#hospitals-ipd">For Hospitals (IPD &amp; Beds)</a></li>
-            <li><a href="#gst-billing">GST &amp; Billing</a></li>
-            <li><a href="#pricing">Pricing</a></li>
-          </ul>
+            <ul className="rh-nav">
+              <li><a href="#double-engine">Double Engine</a></li>
+              <li><a href="#all-modules">12 Modules</a></li>
+              <li><a href="#interactive-suite">Live Sandboxes</a></li>
+              <li><a href="#comparison-matrix">Why RayHMS</a></li>
+              <li><a href="#pricing">Pricing</a></li>
+              <li><a href="#compliance">FAQ</a></li>
+            </ul>
 
-          <div className="rh-nav-actions">
-            <a href="#live-tour" className="rh-btn rh-btn-outline">Live Demo</a>
-            <a href="#demo" className="rh-btn rh-btn-primary">Get Started / Book Free Demo</a>
+            <div className="rh-nav-actions">
+              <button
+                type="button"
+                onClick={() => openWhatsApp("Hello RayHMS team, I would like a live demo of the hospital system.")}
+                className="rh-btn rh-btn-wa"
+              >
+                WhatsApp Desk
+              </button>
+              <button type="button" onClick={() => openDemoModal()} className="rh-btn rh-btn-primary">
+                Book Live Demo →
+              </button>
+            </div>
           </div>
         </div>
       </header>
 
-      {/* 2. Hero Section (First Fold) */}
-      <section className="rh-hero">
-        <div className="container">
-          <div className="rh-hero-grid">
-            <div className="rh-reveal is-visible">
-              <div className="rh-badge">✦ All-in-One Healthcare OS &amp; Branded Hospital Website</div>
-              <h1>The Smarter Way to Run Your Hospital &amp; Clinic.</h1>
-              <p className="rh-hero-sub">
-                Manage OPD, IPD, GST billing, and pharmacy in one unified cloud system — while giving your facility a modern patient website under your own domain (<strong>yourhospital.com</strong>).
+      <main>
+        {/* HERO SECTION */}
+        <section className="rh-hero">
+          <div className="container">
+            <div className="rh-hero-grid">
+              <div>
+                <div className="rh-pill">
+                  <span className="rh-dot-live" />
+                  Turnkey Healthcare OS &amp; Branded Hospital Website
+                </div>
+                <h1>
+                  The Complete <span className="rh-grad-text">Operating System</span> &amp; Branded Website for Modern Hospitals.
+                </h1>
+                <p className="rh-hero-sub">
+                  Run OPD consultations, IPD bed allocations, dual-engine Indian GST billing, and retail pharmacy with zero paperwork — while giving your hospital an executive patient portal under your own domain (<strong style={{ color: "#e2e8f0" }}>yourhospital.com</strong>) in under 48 hours.
+                </p>
+
+                <div className="rh-cta-row">
+                  <button type="button" onClick={() => openDemoModal()} className="rh-btn rh-btn-primary rh-btn-lg">
+                    Book a Live 1-on-1 Demo
+                  </button>
+                  <a href="#interactive-suite" className="rh-btn rh-btn-glass rh-btn-lg">
+                    Launch Interactive Sandbox
+                  </a>
+                </div>
+              </div>
+
+              <div className="glass-glow rh-hero-media">
+                <Image
+                  src="/assets/hero-3d.jpg"
+                  alt="RayHMS Cloud Hospital Operating System Dashboard and Branded Hospital Website Preview"
+                  width={680}
+                  height={460}
+                  className="rh-hero-img"
+                  priority
+                />
+                <div className="rh-float-stat">
+                  <div>
+                    <strong>SAC 9993 + HSN</strong>
+                    <small>Dual Indian GST</small>
+                  </div>
+                  <div>
+                    <strong>Meta API</strong>
+                    <small>WhatsApp e-Rx PDF</small>
+                  </div>
+                  <div>
+                    <strong>48 Hours</strong>
+                    <small>Custom Domain Live</small>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* 6-Item Trust Strip */}
+            <div className="rh-trust-grid">
+              <div className="glass-panel rh-trust-card">
+                <strong>Dual Indian GST</strong>
+                <span>SAC 9993 + HSN 3004</span>
+              </div>
+              <div className="glass-panel rh-trust-card">
+                <strong>Meta Cloud API</strong>
+                <span>Auto e-Rx on WhatsApp</span>
+              </div>
+              <div className="glass-panel rh-trust-card">
+                <strong>Lobby Queue TV</strong>
+                <span>Voice Token Calling</span>
+              </div>
+              <div className="glass-panel rh-trust-card">
+                <strong>ABDM / ABHA</strong>
+                <span>M1/M2/M3 Ready</span>
+              </div>
+              <div className="glass-panel rh-trust-card">
+                <strong>Thermal &amp; A4</strong>
+                <span>2&quot;/3&quot; ESC/POS + Laser</span>
+              </div>
+              <div className="glass-panel rh-trust-card">
+                <strong>Zero Hardware</strong>
+                <span>No Local Server Needed</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION: THE DOUBLE ENGINE */}
+        <section id="double-engine" className="rh-section rh-section-band">
+          <div className="container">
+            <div className="rh-sec-head">
+              <span className="rh-eyebrow">The RayHMS Architecture</span>
+              <h2>
+                Most vendors give you software.
+                <br />
+                <span className="rh-grad-text">RayHMS gives you an entire Digital Hospital.</span>
+              </h2>
+              <p>
+                Stop dealing with separate web agencies for your website and software vendors for billing. RayHMS delivers both, synchronized in real time.
               </p>
 
-              <div className="rh-cta-row">
-                <a href="#demo" className="rh-btn rh-btn-teal rh-btn-lg">
-                  Book a Live 1-on-1 Demo
-                </a>
+              <div className="rh-toggle-bar">
                 <button
                   type="button"
-                  onClick={() => openWhatsApp("Hi RayHMS team, I want to see a live 1-on-1 demo for my hospital/clinic.")}
-                  className="rh-btn rh-btn-wa rh-btn-lg"
+                  onClick={() => setEngineMode("front")}
+                  className={`rh-tab-btn ${engineMode === "front" ? "active" : ""}`}
                 >
-                  Chat on WhatsApp
+                  Engine 1: Branded Patient Website
                 </button>
-              </div>
-
-              <div className="rh-trust-strip">
-                <span>✓ 100% Indian GST &amp; CA Ready</span>
-                <span>✓ WhatsApp Rx Delivery</span>
-                <span>✓ Zero Server Hardware Required</span>
-                <span>✓ Deployed in 48 Hours</span>
-              </div>
-            </div>
-
-            {/* Hero Double-Engine Visual */}
-            <div className="rh-hero-visual rh-reveal is-visible">
-              <div className="rh-dual-preview">
-                <div className="rh-dual-card rh-dual-web">
-                  <div className="rh-dual-bar">
-                    <span className="rh-dot-r" /><span className="rh-dot-y" /><span className="rh-dot-g" />
-                    <small>https://cityhospital.com</small>
-                  </div>
-                  <div className="rh-dual-body">
-                    <span className="rh-pill-mini">Engine 1 · Public Hospital Website</span>
-                    <h4>City Multi-Specialty Hospital</h4>
-                    <p>Doctors Directory • Departments • Online OPD Booking</p>
-                    <div className="rh-mini-slots">
-                      <span>10:30 AM</span><span>11:00 AM</span><span>05:30 PM</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="rh-sync-connector">
-                  <span>⇄ Synced in Real Time</span>
-                </div>
-
-                <div className="rh-dual-card rh-dual-os">
-                  <div className="rh-dual-bar">
-                    <span className="rh-dot-r" /><span className="rh-dot-y" /><span className="rh-dot-g" />
-                    <small>RayHMS Cloud OS · Reception &amp; Billing</small>
-                  </div>
-                  <div className="rh-dual-body">
-                    <span className="rh-pill-mini rh-pill-teal">Engine 2 · Hospital Operating System</span>
-                    <div className="rh-kpi-mini-row">
-                      <div><strong>42</strong><small>OPD Tokens</small></div>
-                      <div><strong>24 / 30</strong><small>IPD Beds</small></div>
-                      <div><strong>HOSP/26-27</strong><small>GST Ready</small></div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. The Core Differentiator: "The Double Engine" */}
-      <section className="rh-section rh-section-ivory" id="double-engine">
-        <div className="container">
-          <div className="rh-section-head rh-reveal">
-            <span className="rh-eyebrow">The Core Differentiator · The Double Engine</span>
-            <h2>&ldquo;Most software gives you a backend. We give you an entire digital hospital.&rdquo;</h2>
-            <p>One unified platform that powers your patient-facing brand online and every clinical, nursing, and billing desk inside.</p>
-          </div>
-
-          <div className="rh-engine-grid">
-            <div className="rh-engine-card rh-reveal">
-              <div className="rh-engine-tag">Engine 1</div>
-              <h3>Your Public Hospital Website</h3>
-              <ul className="rh-check-list">
-                <li>Live under your own custom domain (<strong>cityhospital.com</strong>).</li>
-                <li>Modern, mobile-responsive design displaying doctors, departments, and services.</li>
-                <li>Direct online patient appointment booking synced into your reception panel.</li>
-              </ul>
-            </div>
-
-            <div className="rh-engine-card rh-engine-card-dark rh-reveal">
-              <div className="rh-engine-tag rh-engine-tag-teal">Engine 2</div>
-              <h3>Your Hospital Operating System (RayHMS)</h3>
-              <ul className="rh-check-list rh-check-list-light">
-                <li>Complete operational backend for doctors, receptionists, nurses, and billing desks.</li>
-                <li>Secure, role-based cloud access from any desktop, tablet, or phone.</li>
-                <li>Zero local server hardware required — automatic cloud backups &amp; SSL included.</li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. Key Feature Modules (Visual Cards with Icons) */}
-      <section className="rh-section" id="modules">
-        <div className="container">
-          <div className="rh-section-head rh-reveal">
-            <span className="rh-eyebrow">Key Feature Modules</span>
-            <h2>Everything Needed for Indian Clinics, Nursing Homes &amp; Hospitals</h2>
-            <p>Purpose-built workflows that eliminate paper clutter, waiting room chaos, and CA reconciliation headaches.</p>
-          </div>
-
-          <div className="rh-modules-grid">
-            {FEATURE_MODULES.map((mod) => (
-              <div key={mod.id} id={mod.id} className="rh-module-card rh-reveal">
-                <div className="rh-module-top">
-                  <span className="rh-module-icon" aria-hidden="true">{mod.icon}</span>
-                  <span className="rh-module-num">Module {mod.num}</span>
-                </div>
-                <h3>{mod.title}</h3>
-                {mod.sub && <div className="rh-module-sub">{mod.sub}</div>}
-                <ul className="rh-module-points">
-                  {mod.points.map((pt) => (
-                    <li key={pt.label}>
-                      <strong>{pt.label}:</strong> {pt.text}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-
-          {/* Interactive 5-Screen Product Tour */}
-          <div className="rh-tour-box rh-reveal" id="live-tour">
-            <div className="rh-tour-head">
-              <div>
-                <span className="rh-eyebrow">Interactive Product Walkthrough</span>
-                <h3>Click Any Screen to Explore RayHMS</h3>
-              </div>
-              <a href="#demo" className="rh-btn rh-btn-primary">Book Guided Walkthrough</a>
-            </div>
-            <div className="rh-tour-tabs">
-              {TOUR_ITEMS.map((item) => (
                 <button
-                  key={item.key}
                   type="button"
-                  onClick={() => setActiveTour(item.key)}
-                  className={`rh-tour-tab ${activeTour === item.key ? "active" : ""}`}
+                  onClick={() => setEngineMode("back")}
+                  className={`rh-tab-btn ${engineMode === "back" ? "active" : ""}`}
                 >
-                  {item.label}
+                  Engine 2: Cloud Hospital Backend
                 </button>
+              </div>
+            </div>
+
+            <div className="glass-glow rh-sb-frame">
+              <div className="rh-shell-bar">
+                <div className="rh-dots">
+                  <span style={{ background: "#f43f5e" }} />
+                  <span style={{ background: "#f59e0b" }} />
+                  <span style={{ background: "#10b981" }} />
+                </div>
+                <div className="rh-url-pill font-mono">
+                  {engineMode === "front"
+                    ? "https://www.citycarehospital.com"
+                    : "https://portal.citycarehospital.com/admin/dashboard"}
+                </div>
+                <div style={{ fontSize: 12, color: "#34d399", fontWeight: 700 }}>
+                  ● SSL Active (Custom Domain)
+                </div>
+              </div>
+
+              {engineMode === "front" ? (
+                <div className="rh-engine-grid">
+                  <div>
+                    <span className="rh-eyebrow">Public Hospital Presence</span>
+                    <h3 style={{ fontSize: 26, color: "#fff", marginBottom: 10 }}>
+                      A 5-Star Digital Hospital Under Your Own Domain
+                    </h3>
+                    <p style={{ color: "var(--text-muted)", fontSize: 14 }}>
+                      Patients land directly on your branded portal, view doctor credentials and departments, and book OPD slots 24/7.
+                    </p>
+                    <ul className="rh-check-ul">
+                      <li>✓ Custom domain (<code style={{ color: "var(--cyan)" }}>yourhospital.com</code>) with automatic SSL</li>
+                      <li>✓ Direct OPD booking synced straight into reception desk</li>
+                      <li>✓ SEO-ready fast pages for local Google search rankings</li>
+                    </ul>
+                  </div>
+                  <div className="rh-sim-card">
+                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 14 }}>
+                      <div>
+                        <strong style={{ color: "#fff", display: "block" }}>City Care Multi-Specialty Hospital</strong>
+                        <small style={{ color: "var(--text-muted)" }}>Online OPD Appointment Desk</small>
+                      </div>
+                      <span className="rh-tag">Open Now</span>
+                    </div>
+                    <div className="rh-field">
+                      <label>Select Department &amp; Doctor</label>
+                      <select className="rh-input" defaultValue="Cardiology">
+                        <option value="Cardiology">Cardiology (Dr. Rajesh Sharma, MD, DM)</option>
+                        <option value="Medicine">General Medicine (Dr. Priya Nair, MBBS, DNB)</option>
+                        <option value="Ortho">Orthopedics (Dr. Amit Verma, MS)</option>
+                      </select>
+                    </div>
+                    <div className="rh-form-row" style={{ marginBottom: 14 }}>
+                      <input type="text" readOnly value="Today (Walk-in Available)" className="rh-input" />
+                      <input type="text" readOnly value="11:30 AM (Token #18)" className="rh-input font-mono" style={{ color: "var(--cyan)" }} />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setFrontBooked(true)}
+                      className="rh-btn rh-btn-primary rh-btn-full"
+                    >
+                      Simulate Online Patient Booking
+                    </button>
+                    {frontBooked && (
+                      <p style={{ color: "#34d399", fontSize: 12, textAlign: "center", marginTop: 10, marginBottom: 0 }}>
+                        ✓ Booking Confirmed! Token #18 generated &amp; pushed to Reception Desk.
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="rh-engine-grid">
+                  <div>
+                    <span className="rh-eyebrow">Operational Core</span>
+                    <h3 style={{ fontSize: 26, color: "#fff", marginBottom: 10 }}>
+                      Mission-Control for Doctors, Wards &amp; Cashiers
+                    </h3>
+                    <p style={{ color: "var(--text-muted)", fontSize: 14 }}>
+                      Handle patient admission, live bed occupancy matrix, 10-second e-Rx writing, and multi-counter cashier balancing from any device.
+                    </p>
+                    <ul className="rh-check-ul">
+                      <li>✓ Visual IPD Bed Matrix across ICU, CCU, Private &amp; General wards</li>
+                      <li>✓ Rapid Rx with 600+ pre-seeded Indian medicines</li>
+                      <li>✓ Role-based security for Doctors, Nurses, Pharmacy &amp; Cashiers</li>
+                    </ul>
+                  </div>
+                  <div className="rh-sim-card">
+                    <Image
+                      src="/assets/abdm-cloud.jpg"
+                      alt="RayHMS Cloud Hospital Architecture and ABDM Integration"
+                      width={520}
+                      height={320}
+                      style={{ width: "100%", height: "auto", borderRadius: 12 }}
+                    />
+                  </div>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION: ALL 12 MODULES */}
+        <section id="all-modules" className="rh-section">
+          <div className="container">
+            <div className="rh-sec-head">
+              <span className="rh-eyebrow">Unified Healthcare Architecture</span>
+              <h2>
+                Every Hospital Department. <span className="rh-grad-text">Zero Fragmented Systems.</span>
+              </h2>
+              <p>
+                RayHMS connects all 12 operational departments into one unified clinical record so staff never enter data twice.
+              </p>
+            </div>
+
+            <div className="rh-grid-3">
+              {MODULES_12.map((m) => (
+                <article key={m.title} className="glass-panel rh-mod-card">
+                  <div className="rh-mod-icon" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2">
+                      <path d="M12 4v16M4 12h16" />
+                    </svg>
+                  </div>
+                  <h3>{m.title}</h3>
+                  <p>{m.desc}</p>
+                  <div className="rh-tag-row">
+                    {m.tags.map((t) => (
+                      <span key={t} className="rh-tag">{t}</span>
+                    ))}
+                  </div>
+                </article>
               ))}
             </div>
-            <div className="rh-tour-stage">
-              <div className="rh-tour-copy">
-                <span className="rh-pill-mini rh-pill-teal">{currentTour.tag}</span>
-                <h4>{currentTour.title}</h4>
-                <p>{currentTour.desc}</p>
-              </div>
-              <div className="rh-tour-preview">
-                {activeTour === "dashboard" && (
-                  <div className="rh-mock-panel">
-                    <div className="rh-mock-row"><strong>Today&apos;s OPD</strong><span>48 Patients</span></div>
-                    <div className="rh-mock-row"><strong>Occupied Beds</strong><span>24 / 30 (ICU 5/6)</span></div>
-                    <div className="rh-mock-row"><strong>Net GST Collection</strong><span>₹1,42,850</span></div>
-                  </div>
-                )}
-                {activeTour === "website" && (
-                  <div className="rh-mock-panel">
-                    <div className="rh-mock-row"><strong>Domain</strong><span>yourhospital.com (SSL Active)</span></div>
-                    <div className="rh-mock-row"><strong>Doctors Listed</strong><span>14 Specialists</span></div>
-                    <div className="rh-mock-row"><strong>Online Bookings</strong><span>Auto-Synced to Reception</span></div>
-                  </div>
-                )}
-                {activeTour === "gst" && (
-                  <div className="rh-mock-panel">
-                    <div className="rh-mock-row"><strong>Invoice No</strong><span>HOSP/26-27/00142</span></div>
-                    <div className="rh-mock-row"><strong>OPD Consultation (SAC 9993)</strong><span>0% GST Exempt</span></div>
-                    <div className="rh-mock-row"><strong>Retail Pharmacy (HSN 3004)</strong><span>12% CGST + SGST</span></div>
-                  </div>
-                )}
-                {activeTour === "queue" && (
-                  <div className="rh-mock-panel">
-                    <div className="rh-mock-row"><strong>Now Calling</strong><span>Token #12 → Room 3 (Voice On)</span></div>
-                    <div className="rh-mock-row"><strong>Next in Queue</strong><span>Token #13, #14</span></div>
-                    <div className="rh-mock-row"><strong>Display Mode</strong><span>Any Smart TV / HDMI Screen</span></div>
-                  </div>
-                )}
-                {activeTour === "emr" && (
-                  <div className="rh-mock-panel">
-                    <div className="rh-mock-row"><strong>Rx Search</strong><span>Tab. Dolo 650mg · 1-0-1 (After Food)</span></div>
-                    <div className="rh-mock-row"><strong>Vitals</strong><span>BP 120/80 · Pulse 74 bpm</span></div>
-                    <div className="rh-mock-row"><strong>WhatsApp Rx</strong><span>Delivered as PDF to Patient</span></div>
-                  </div>
-                )}
+          </div>
+        </section>
+
+        {/* SECTION: 5-TAB LIVE INTERACTIVE SANDBOX */}
+        <section id="interactive-suite" className="rh-section rh-section-band">
+          <div className="container">
+            <div className="rh-sec-head">
+              <span className="rh-eyebrow">Hands-On Functional Sandbox</span>
+              <h2>Experience the Core Engines Live</h2>
+              <p>Test the 10-second e-Rx builder, live IPD bed grid, dual GST split calculator, voice TV caller, and WhatsApp delivery bot.</p>
+
+              <div className="rh-toggle-bar">
+                <button type="button" onClick={() => setSandboxTab("emr")} className={`rh-tab-btn ${sandboxTab === "emr" ? "active" : ""}`}>1. 10-Second e-Rx EMR</button>
+                <button type="button" onClick={() => setSandboxTab("bed")} className={`rh-tab-btn ${sandboxTab === "bed" ? "active" : ""}`}>2. Live Bed Matrix</button>
+                <button type="button" onClick={() => setSandboxTab("gst")} className={`rh-tab-btn ${sandboxTab === "gst" ? "active" : ""}`}>3. Dual Indian GST Engine</button>
+                <button type="button" onClick={() => setSandboxTab("queue")} className={`rh-tab-btn ${sandboxTab === "queue" ? "active" : ""}`}>4. Waiting Room Voice TV</button>
+                <button type="button" onClick={() => setSandboxTab("wa")} className={`rh-tab-btn ${sandboxTab === "wa" ? "active" : ""}`}>5. WhatsApp Delivery Bot</button>
               </div>
             </div>
-          </div>
 
-          {/* Interactive Indian GST Split Calculator */}
-          <div className="rh-gst-calc rh-reveal">
-            <div className="rh-gst-calc-left">
-              <span className="rh-eyebrow">Live Indian GST Simulator</span>
-              <h3>See Dual-Engine GST Separation in Action</h3>
-              <p>Test how RayHMS keeps clinical consultation fees at 0% GST while calculating CGST/SGST or IGST on pharmacy items.</p>
-              <div className="rh-calc-inputs">
-                <label>
-                  OPD / Bed Charges (₹ — 0% Exempt)
-                  <input type="number" min={0} value={opdAmt} onChange={(e) => setOpdAmt(Number(e.target.value))} />
-                </label>
-                <label>
-                  Retail Pharmacy (₹ — 12% GST)
-                  <input type="number" min={0} value={pharmaAmt} onChange={(e) => setPharmaAmt(Number(e.target.value))} />
-                </label>
-                <div className="rh-calc-mode">
-                  <button type="button" className={taxMode === "intra" ? "active" : ""} onClick={() => setTaxMode("intra")}>Intra-State (CGST + SGST)</button>
-                  <button type="button" className={taxMode === "inter" ? "active" : ""} onClick={() => setTaxMode("inter")}>Inter-State (IGST)</button>
+            <div className="glass-glow rh-sb-frame">
+              {/* TAB 1: EMR */}
+              {sandboxTab === "emr" && (
+                <div>
+                  <div className="rh-sb-head">
+                    <div>
+                      <span className="rh-eyebrow">Clinical Desk Experience</span>
+                      <h3 style={{ color: "#fff", margin: 0 }}>Doctor Prescription Console (Indian Drug Catalog)</h3>
+                    </div>
+                    <span className="rh-tag">EMR Fast-Write Mode</span>
+                  </div>
+                  <div className="rh-sb-grid">
+                    <div style={{ display: "grid", gap: 14 }}>
+                      <div className="rh-sim-card" style={{ display: "flex", justifyContent: "space-between", fontSize: 12.5 }}>
+                        <span>Patient: <strong style={{ color: "#fff" }}>Anandita Verma (F/32)</strong></span>
+                        <span className="font-mono" style={{ color: "var(--cyan)" }}>UHID: CH-2026-9041</span>
+                      </div>
+                      <div className="rh-chip-row">
+                        <button type="button" className="rh-chip-btn" onClick={() => setRxList([...rxList, { name: "Dolo 650 Tablet", comp: "Paracetamol 650mg", dosage: "1-0-1", timing: "Post Meal" }])}>+ Dolo 650 (1-0-1)</button>
+                        <button type="button" className="rh-chip-btn" onClick={() => setRxList([...rxList, { name: "Pan-D Capsule", comp: "Pantoprazole 40mg + Domperidone", dosage: "1-0-0", timing: "Empty Stomach" }])}>+ Pan-D (1-0-0)</button>
+                        <button type="button" className="rh-chip-btn" onClick={() => setRxList([...rxList, { name: "Augmentin 625 Duo", comp: "Amoxycillin 500mg + Clav 125mg", dosage: "1-0-1", timing: "After Food 5 Days" }])}>+ Augmentin 625</button>
+                        <button type="button" className="rh-chip-btn" onClick={() => setRxList([...rxList, { name: "Azithral 500", comp: "Azithromycin 500mg", dosage: "1-0-0", timing: "Once Daily" }])}>+ Azithral 500</button>
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto", gap: 8 }}>
+                        <input
+                          type="text"
+                          className="rh-input"
+                          placeholder="Custom Drug Name..."
+                          value={customDrug}
+                          onChange={(e) => setCustomDrug(e.target.value)}
+                        />
+                        <select className="rh-input font-mono" value={customDose} onChange={(e) => setCustomDose(e.target.value)}>
+                          <option value="1-0-1">1-0-1</option>
+                          <option value="1-0-0">1-0-0</option>
+                          <option value="0-0-1">0-0-1</option>
+                          <option value="1-1-1">1-1-1</option>
+                        </select>
+                        <button
+                          type="button"
+                          className="rh-btn rh-btn-primary"
+                          onClick={() => {
+                            if (!customDrug.trim()) return;
+                            setRxList([...rxList, { name: customDrug.trim(), comp: "Oral formulation", dosage: customDose, timing: "As directed" }]);
+                            setCustomDrug("");
+                          }}
+                        >
+                          Add
+                        </button>
+                      </div>
+                      <button
+                        type="button"
+                        className="rh-btn rh-btn-wa rh-btn-full"
+                        onClick={() => setRxDispatched(true)}
+                      >
+                        Save Rx &amp; Send to Patient&apos;s WhatsApp
+                      </button>
+                      {rxDispatched && (
+                        <div style={{ color: "#34d399", fontSize: 12.5, textAlign: "center", fontWeight: 600 }}>
+                          ✓ Prescription PDF generated &amp; dispatched via Meta WhatsApp Cloud API!
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="rh-sim-card">
+                      <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--border-subtle)", paddingBottom: 10, marginBottom: 12 }}>
+                        <div>
+                          <strong style={{ color: "#fff", display: "block" }}>DR. V. K. AGGARWAL</strong>
+                          <small style={{ color: "var(--text-muted)" }}>MBBS, MD (Medicine) · Reg: MCI-48192</small>
+                        </div>
+                        <small className="font-mono" style={{ color: "var(--cyan)" }}>Rx #2026-OPD-9812</small>
+                      </div>
+                      <div style={{ display: "grid", gap: 8 }}>
+                        {rxList.map((item, idx) => (
+                          <div key={`${item.name}-${idx}`} style={{ background: "var(--bg-surface)", padding: 10, borderRadius: 10, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                            <div>
+                              <strong style={{ color: "#fff", fontSize: 13 }}>{idx + 1}. {item.name}</strong>
+                              <div style={{ fontSize: 11, color: "var(--text-muted)" }}>{item.comp} · {item.timing}</div>
+                            </div>
+                            <div style={{ textAlign: "right" }}>
+                              <span className="rh-tag">{item.dosage}</span>
+                              <button
+                                type="button"
+                                onClick={() => setRxList(rxList.filter((_, i) => i !== idx))}
+                                style={{ display: "block", marginLeft: "auto", marginTop: 4, background: "none", border: 0, color: "#fda4af", fontSize: 11, cursor: "pointer" }}
+                              >
+                                Remove
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <div className="rh-gst-calc-right">
-              <div className="rh-inv-preview">
-                <div className="rh-inv-head">
-                  <strong>TAX INVOICE</strong>
-                  <span>HOSP/26-27/00001</span>
+              )}
+
+              {/* TAB 2: BED MATRIX */}
+              {sandboxTab === "bed" && (
+                <div>
+                  <div className="rh-sb-head">
+                    <div>
+                      <span className="rh-eyebrow">Inpatient Census Control</span>
+                      <h3 style={{ color: "#fff", margin: 0 }}>Interactive Multi-Ward Bed Occupancy Matrix</h3>
+                    </div>
+                    <div className="font-mono" style={{ display: "flex", gap: 14, fontSize: 13 }}>
+                      <span style={{ color: "#fda4af", fontWeight: 700 }}>Occupied: {occupiedCount}</span>
+                      <span style={{ color: "#6ee7b7", fontWeight: 700 }}>Vacant: {vacantCount}</span>
+                    </div>
+                  </div>
+                  <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 18 }}>
+                    {(["all", "icu", "pvt", "gen"] as WardFilter[]).map((f) => (
+                      <button
+                        key={f}
+                        type="button"
+                        onClick={() => setWardFilter(f)}
+                        className={`rh-tab-btn ${wardFilter === f ? "active" : ""}`}
+                        style={{ border: "1px solid var(--border-subtle)" }}
+                      >
+                        {f === "all" ? "All Wards (16)" : f === "icu" ? "ICU (4)" : f === "pvt" ? "Private (4)" : "General (8)"}
+                      </button>
+                    ))}
+                  </div>
+                  <div className="rh-bed-grid-16">
+                    {visibleBeds.map((b) => (
+                      <button
+                        key={b.id}
+                        type="button"
+                        onClick={() =>
+                          setBeds(
+                            beds.map((item) =>
+                              item.id === b.id
+                                ? { ...item, status: item.status === "occupied" ? "vacant" : "occupied" }
+                                : item
+                            )
+                          )
+                        }
+                        className={`rh-bed-tile ${b.status === "occupied" ? "rh-bed-occ" : "rh-bed-vac"}`}
+                      >
+                        <strong style={{ display: "block", fontSize: 12 }}>{b.id}</strong>
+                        <small style={{ fontSize: 10, textTransform: "uppercase" }}>{b.status}</small>
+                      </button>
+                    ))}
+                  </div>
+                  <p style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 14, marginBottom: 0 }}>
+                    Click any bed tile to toggle admission/discharge status and sync room charges to the IPD bill.
+                  </p>
                 </div>
-                <div className="rh-inv-line"><span>Clinical Consultation (SAC 9993 · 0% GST)</span><span>₹{safeOpd.toFixed(2)}</span></div>
-                <div className="rh-inv-line"><span>Pharmacy Medicines (HSN 3004)</span><span>₹{safePharma.toFixed(2)}</span></div>
-                {taxMode === "intra" ? (
-                  <>
-                    <div className="rh-inv-line rh-inv-tax"><span>CGST @ 6%</span><span>₹{halfTax}</span></div>
-                    <div className="rh-inv-line rh-inv-tax"><span>SGST @ 6%</span><span>₹{halfTax}</span></div>
-                  </>
-                ) : (
-                  <div className="rh-inv-line rh-inv-tax"><span>IGST @ 12%</span><span>₹{gstTax.toFixed(2)}</span></div>
-                )}
-                <div className="rh-inv-total"><span>Grand Total</span><span>₹{grandTotal.toFixed(2)}</span></div>
-              </div>
+              )}
+
+              {/* TAB 3: DUAL GST */}
+              {sandboxTab === "gst" && (
+                <div>
+                  <div className="rh-sb-head">
+                    <div>
+                      <span className="rh-eyebrow">Section 31 &amp; Rule 46 Compliant</span>
+                      <h3 style={{ color: "#fff", margin: 0 }}>Dual-Engine Split Billing (0% Clinical vs. 12% Pharmacy)</h3>
+                    </div>
+                    <span className="rh-tag">FY 2026-27 · HOSP/26-27/00481</span>
+                  </div>
+                  <div className="rh-sb-grid">
+                    <div style={{ display: "grid", gap: 12 }}>
+                      <div className="rh-field">
+                        <label>Clinical Consultation (SAC 9993 · 0% Exempt) — ₹</label>
+                        <input type="number" min={0} className="rh-input font-mono" value={consultAmt} onChange={(e) => setConsultAmt(Number(e.target.value))} />
+                      </div>
+                      <div className="rh-field">
+                        <label>IPD Bed &amp; Nursing (SAC 999312 · 0% Exempt) — ₹</label>
+                        <input type="number" min={0} className="rh-input font-mono" value={bedAmt} onChange={(e) => setBedAmt(Number(e.target.value))} />
+                      </div>
+                      <div className="rh-field">
+                        <label>Pharmacy / Consumables (HSN 3004 · 12% GST) — ₹</label>
+                        <input type="number" min={0} className="rh-input font-mono" value={pharmaAmt} onChange={(e) => setPharmaAmt(Number(e.target.value))} />
+                      </div>
+                      <div className="rh-field">
+                        <label>Supply Region</label>
+                        <select className="rh-input" value={gstRegion} onChange={(e) => setGstRegion(e.target.value as "intra" | "inter")}>
+                          <option value="intra">Intra-State Supply (CGST 6% + SGST 6%)</option>
+                          <option value="inter">Inter-State Supply (IGST 12%)</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    <div className="rh-sim-card font-mono" style={{ display: "grid", gap: 10, fontSize: 13 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", borderBottom: "1px solid var(--border-subtle)", paddingBottom: 10 }}>
+                        <strong style={{ color: "#fff" }}>Live Tax Invoice Breakdown</strong>
+                        <span style={{ color: "var(--text-muted)" }}>GSTIN: 09AAACH2341M1Z5</span>
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between" }}>
+                        <span style={{ color: "var(--text-muted)" }}>Exempt Clinical Care (0% GST):</span>
+                        <span style={{ color: "#fff" }}>₹{exemptTotal.toFixed(2)}</span>
+                      </div>
+                      <div style={{ display: "flex", justifyContent: "space-between" }}>
+                        <span style={{ color: "var(--text-muted)" }}>Taxable Pharmacy (HSN 3004):</span>
+                        <span style={{ color: "#fff" }}>₹{taxableTotal.toFixed(2)}</span>
+                      </div>
+                      {gstRegion === "intra" ? (
+                        <>
+                          <div style={{ display: "flex", justifyContent: "space-between", color: "var(--amber)" }}>
+                            <span>CGST @ 6%:</span><span>₹{(gstTax / 2).toFixed(2)}</span>
+                          </div>
+                          <div style={{ display: "flex", justifyContent: "space-between", color: "var(--amber)" }}>
+                            <span>SGST @ 6%:</span><span>₹{(gstTax / 2).toFixed(2)}</span>
+                          </div>
+                        </>
+                      ) : (
+                        <div style={{ display: "flex", justifyContent: "space-between", color: "var(--amber)" }}>
+                          <span>IGST @ 12%:</span><span>₹{gstTax.toFixed(2)}</span>
+                        </div>
+                      )}
+                      <div style={{ display: "flex", justifyContent: "space-between", borderTop: "2px solid var(--cyan-strong)", paddingTop: 12, fontSize: 16, fontWeight: 800 }}>
+                        <span style={{ color: "#fff" }}>Net Payable:</span>
+                        <span style={{ color: "var(--teal)" }}>₹{grandGstBill.toFixed(2)}</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 4: WAITING ROOM VOICE TV */}
+              {sandboxTab === "queue" && (
+                <div>
+                  <div className="rh-sb-head">
+                    <div>
+                      <span className="rh-eyebrow">Front-Lobby Atmosphere</span>
+                      <h3 style={{ color: "#fff", margin: 0 }}>Waiting Lounge TV Display &amp; Voice Synthesizer</h3>
+                    </div>
+                    <button type="button" onClick={playQueueVoiceCall} className="rh-btn rh-btn-primary">
+                      Call Next Patient (Test Audio Voice)
+                    </button>
+                  </div>
+                  <div className="rh-tv-shell">
+                    <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 16, paddingBottom: 10, borderBottom: "1px solid rgba(255,255,255,0.1)" }}>
+                      <strong style={{ color: "#e2e8f0", fontSize: 12.5 }}>● OPD CONSULTATION QUEUE DISPLAY</strong>
+                      <span className="font-mono" style={{ color: "var(--cyan)", fontWeight: 700 }}>{tvClock}</span>
+                    </div>
+                    <div className="rh-tv-grid">
+                      <div className="rh-tv-active">
+                        <div>
+                          <small style={{ color: "#34d399", fontWeight: 700 }}>NOW CONSULTING</small>
+                          <div className="rh-tv-token">Token #{tvToken}</div>
+                          <div style={{ color: "#cbd5e1", fontSize: 13 }}>Dr. V. K. Aggarwal — Cardiology</div>
+                        </div>
+                        <div className="rh-tv-room">Room 102</div>
+                      </div>
+                      <div className="rh-sim-card" style={{ display: "grid", gap: 8 }}>
+                        <strong style={{ color: "var(--text-muted)", fontSize: 11.5 }}>UP NEXT IN QUEUE</strong>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><span>Token #{tvToken + 1}</span><span style={{ color: "var(--cyan)" }}>Room 104</span></div>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><span>Token #{tvToken + 2}</span><span style={{ color: "var(--cyan)" }}>Room 102</span></div>
+                        <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13 }}><span>Token #{tvToken + 3}</span><span style={{ color: "var(--cyan)" }}>Room 101</span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {/* TAB 5: WHATSAPP BOT */}
+              {sandboxTab === "wa" && (
+                <div>
+                  <div className="rh-sb-head">
+                    <div>
+                      <span className="rh-eyebrow">Meta Cloud API Automation</span>
+                      <h3 style={{ color: "#fff", margin: 0 }}>Automated WhatsApp Document &amp; Appointment Delivery</h3>
+                    </div>
+                    <span className="rh-tag">Official Meta Cloud API</span>
+                  </div>
+                  <div className="rh-sb-grid" style={{ alignItems: "center" }}>
+                    <div style={{ display: "grid", gap: 14 }}>
+                      <p style={{ color: "var(--text-soft)", margin: 0 }}>
+                        RayHMS automatically generates digitally signed PDFs and delivers prescriptions, lab reports, and GST invoices directly to the patient&apos;s WhatsApp.
+                      </p>
+                      <div className="rh-chip-row">
+                        <button type="button" className="rh-chip-btn" onClick={() => setWaEvent("rx")}>📄 Send e-Prescription</button>
+                        <button type="button" className="rh-chip-btn" onClick={() => setWaEvent("lab")}>🧪 Send Lab Report PDF</button>
+                        <button type="button" className="rh-chip-btn" onClick={() => setWaEvent("bill")}>🧾 Send GST Tax Invoice</button>
+                      </div>
+                    </div>
+                    <div className="rh-wa-phone">
+                      <div className="rh-wa-phone-head">
+                        <div style={{ width: 34, height: 34, borderRadius: "50%", background: "var(--cyan-strong)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800 }}>CH</div>
+                        <div>
+                          <strong style={{ display: "block", fontSize: 13, color: "#fff" }}>City Care Hospital ✓</strong>
+                          <small style={{ fontSize: 11, color: "#94a3b8" }}>Official Patient Helpdesk</small>
+                        </div>
+                      </div>
+                      <div className="rh-wa-phone-body">
+                        <div className="rh-wa-bubble">
+                          {waEvent === "rx" && "Dear Ramesh Gupta, your OPD e-Prescription from Dr. V. K. Aggarwal has been finalized."}
+                          {waEvent === "lab" && "Dear Ramesh Gupta, your verified NABL Pathology Lab report (CBC + LFT) is ready."}
+                          {waEvent === "bill" && "Dear Ramesh Gupta, thank you for your payment. Attached is your GST Tax Invoice."}
+                          <div style={{ marginTop: 10, background: "rgba(0,0,0,0.25)", padding: 8, borderRadius: 8, fontSize: 11.5 }}>
+                            📎 {waEvent === "rx" ? "Prescription_UHID_10482.pdf" : waEvent === "lab" ? "Lab_Report_NABL_4821.pdf" : "Tax_Invoice_HOSP_26_27.pdf"}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 5. Before vs. After (High-Converting Comparison) */}
-      <section className="rh-section rh-section-ivory" id="comparison">
-        <div className="container">
-          <div className="rh-section-head rh-reveal">
-            <span className="rh-eyebrow">Before vs. After</span>
-            <h2>Why Hospitals Switch to RayHMS</h2>
-            <p>Replace disconnected tools, paper chaos, and expensive local servers with one predictable cloud system.</p>
-          </div>
-
-          <div className="rh-compare-wrap rh-reveal">
-            <table className="rh-compare-table">
-              <thead>
-                <tr>
-                  <th>The Old, Manual Way</th>
-                  <th>The RayHMS Way</th>
-                </tr>
-              </thead>
-              <tbody>
-                {BEFORE_AFTER.map((row) => (
-                  <tr key={row.old}>
-                    <td className="rh-old-cell"><span className="rh-x-mark">✕</span> {row.old}</td>
-                    <td className="rh-new-cell"><span className="rh-v-mark">✓</span> {row.now}</td>
+        {/* SECTION: COMPARISON MATRIX */}
+        <section id="comparison-matrix" className="rh-section">
+          <div className="container">
+            <div className="rh-sec-head">
+              <span className="rh-eyebrow">Market Reality Check</span>
+              <h2>Why Modern Hospitals Choose RayHMS</h2>
+              <p>See how RayHMS compares against legacy offline tools and generic foreign scripts.</p>
+            </div>
+            <div className="glass-panel rh-table-wrap">
+              <table className="rh-table">
+                <thead>
+                  <tr>
+                    <th>Features &amp; Capabilities</th>
+                    <th>Legacy Offline Software</th>
+                    <th>Generic Global Scripts</th>
+                    <th className="rh-col-ray">RayHMS Turnkey Suite</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Transparent, Predictable Pricing */}
-      <section className="rh-section" id="pricing">
-        <div className="container">
-          <div className="rh-section-head rh-reveal">
-            <span className="rh-eyebrow">Transparent, Predictable Pricing</span>
-            <h2>Simple Annual &amp; Monthly Plans</h2>
-            <p>(No per-bill meters, no invoice limits, no unexpected charges)</p>
-          </div>
-
-          <div className="rh-pricing-grid">
-            {PRICING_PLANS.map((plan) => (
-              <div key={plan.name} className={`rh-price-card rh-reveal ${plan.popular ? "rh-price-popular" : ""}`}>
-                <div className="rh-price-badge">{plan.badge}</div>
-                <h3>{plan.name}</h3>
-                <p className="rh-price-best">{plan.bestFor}</p>
-                <div className="rh-price-val">
-                  <strong>{plan.price}</strong>
-                  <span>{plan.period}</span>
-                </div>
-                <div className="rh-price-alt">{plan.altPrice}</div>
-                <ul className="rh-price-list">
-                  {plan.features.map((feat) => (
-                    <li key={feat}>✓ {feat}</li>
+                </thead>
+                <tbody>
+                  {COMPARISON_ROWS.map((row) => (
+                    <tr key={row[0]}>
+                      <td style={{ color: "#fff", fontWeight: 600 }}>{row[0]}</td>
+                      <td style={{ color: "#fda4af" }}>{row[1]}</td>
+                      <td style={{ color: "#fcd34d" }}>{row[2]}</td>
+                      <td className="rh-col-ray">{row[3]}</td>
+                    </tr>
                   ))}
-                </ul>
-                <button
-                  type="button"
-                  onClick={() => selectPlanAndScroll(`${plan.name} (${plan.price}${plan.period})`)}
-                  className={`rh-btn rh-btn-full ${plan.popular ? "rh-btn-teal" : "rh-btn-primary"}`}
-                >
-                  {plan.cta}
-                </button>
-              </div>
-            ))}
+                </tbody>
+              </table>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 7. Social Proof & FAQ Section */}
-      <section className="rh-section rh-section-ivory" id="faq">
-        <div className="container">
-          <div className="rh-section-head rh-reveal">
-            <span className="rh-eyebrow">Social Proof &amp; FAQ</span>
-            <h2>Frequently Asked Questions</h2>
-            <p>Trusted by clinics, maternity homes, and multi-specialty hospitals across India.</p>
-          </div>
-
-          <div className="rh-faq-list rh-reveal">
-            {FAQS.map((item, idx) => (
-              <div key={item.q} className={`rh-faq-item ${openFaq === idx ? "open" : ""}`}>
-                <button
-                  type="button"
-                  className="rh-faq-q"
-                  onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
-                >
-                  <span>Q: {item.q}</span>
-                  <span>{openFaq === idx ? "−" : "+"}</span>
-                </button>
-                {openFaq === idx && (
-                  <div className="rh-faq-a">
-                    <strong>A:</strong> {item.a}
+        {/* SECTION: INTERACTIVE ROI CALCULATOR */}
+        <section id="roi-calc" className="rh-section rh-section-band">
+          <div className="container">
+            <div className="rh-sec-head">
+              <span className="rh-eyebrow">Tangible Impact</span>
+              <h2>Calculate Your Hospital&apos;s Annual ROI</h2>
+              <p>Estimate unbilled pharmacy leakage recovered and staff hours saved each year.</p>
+            </div>
+            <div className="glass-panel rh-roi-grid">
+              <div style={{ display: "grid", gap: 18 }}>
+                <div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+                    <span>Average Daily OPD Footfall</span>
+                    <strong className="font-mono" style={{ color: "var(--cyan)" }}>{roiPatients} Patients / day</strong>
                   </div>
-                )}
+                  <input type="range" min={10} max={300} step={5} value={roiPatients} onChange={(e) => setRoiPatients(Number(e.target.value))} style={{ width: "100%" }} />
+                </div>
+                <div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+                    <span>Average Consultation / Procedure Fee</span>
+                    <strong className="font-mono" style={{ color: "var(--cyan)" }}>₹{roiFee}</strong>
+                  </div>
+                  <input type="range" min={200} max={3000} step={50} value={roiFee} onChange={(e) => setRoiFee(Number(e.target.value))} style={{ width: "100%" }} />
+                </div>
+                <div>
+                  <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, marginBottom: 6 }}>
+                    <span>Total Inpatient Beds</span>
+                    <strong className="font-mono" style={{ color: "var(--cyan)" }}>{roiBeds} Beds</strong>
+                  </div>
+                  <input type="range" min={0} max={150} step={5} value={roiBeds} onChange={(e) => setRoiBeds(Number(e.target.value))} style={{ width: "100%" }} />
+                </div>
               </div>
-            ))}
+              <div className="glass-glow" style={{ padding: 26, textAlign: "center" }}>
+                <span className="rh-eyebrow">Estimated Annual Value</span>
+                <div style={{ fontSize: 38, fontWeight: 900, color: "#34d399" }}>
+                  ₹{annualSavings.toLocaleString("en-IN")}
+                </div>
+                <p style={{ fontSize: 12.5, color: "var(--text-muted)", marginBottom: 18 }}>
+                  Saved from unbilled pharmacy &amp; manual paperwork
+                </p>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, borderTop: "1px solid var(--border-subtle)", paddingTop: 14, marginBottom: 16 }}>
+                  <div>
+                    <strong style={{ display: "block", fontSize: 18, color: "#fff" }}>{hoursSaved} Hrs</strong>
+                    <small style={{ color: "var(--text-muted)" }}>Desk hours saved/yr</small>
+                  </div>
+                  <div>
+                    <strong style={{ display: "block", fontSize: 18, color: "#fff" }}>16 Days</strong>
+                    <small style={{ color: "var(--text-muted)" }}>Payback window</small>
+                  </div>
+                </div>
+                <button type="button" onClick={() => openDemoModal()} className="rh-btn rh-btn-primary rh-btn-full">
+                  Capture These Savings Now
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* 8. Final Call to Action & Demo Booking Fold */}
-      <section className="rh-section rh-cta-fold" id="demo">
-        <div className="container">
-          <div className="rh-demo-grid">
-            <div className="rh-reveal">
-              <span className="rh-eyebrow rh-eyebrow-light">Ready in 24 to 48 Hours</span>
-              <h2>Ready to modernize your hospital operations?</h2>
-              <p className="rh-cta-sub">
-                Book a live 15-minute walkthrough and see how RayHMS works for your facility.
-              </p>
-              <div className="rh-cta-row">
-                <a href="#demo-form-box" className="rh-btn rh-btn-teal rh-btn-lg">Book a Free Demo</a>
+        {/* SECTION: TRANSPARENT PRICING */}
+        <section id="pricing" className="rh-section">
+          <div className="container">
+            <div className="rh-sec-head">
+              <span className="rh-eyebrow">Transparent Packaging</span>
+              <h2>Unlimited Hospital Operations. Zero Hidden Meters.</h2>
+              <p>No per-bill meters, no invoice limits, and no unexpected desk lockouts.</p>
+              <div className="rh-toggle-bar">
+                <button type="button" onClick={() => setIsAnnual(true)} className={`rh-tab-btn ${isAnnual ? "active" : ""}`}>
+                  Annual Billing (2 Months Free)
+                </button>
+                <button type="button" onClick={() => setIsAnnual(false)} className={`rh-tab-btn ${!isAnnual ? "active" : ""}`}>
+                  Monthly Billing
+                </button>
+              </div>
+            </div>
+
+            <div className="rh-pricing-grid">
+              <div className="glass-panel rh-price-card">
+                <div>
+                  <span className="rh-tag">Solo / Polyclinic</span>
+                  <h3 style={{ color: "#fff", marginTop: 12 }}>Clinic &amp; OPD Suite</h3>
+                  <p style={{ fontSize: 13, color: "var(--text-muted)" }}>Best for solo practitioners, polyclinics, and diagnostic centers.</p>
+                  <div style={{ margin: "18px 0" }}>
+                    <strong style={{ fontSize: 34, color: "#fff" }}>{isAnnual ? "₹14,999" : "₹1,499"}</strong>
+                    <span style={{ color: "var(--text-muted)", fontSize: 13 }}>{isAnnual ? " / year" : " / month"}</span>
+                  </div>
+                  <ul className="rh-check-ul">
+                    <li>✓ Branded Doctor Website on Custom Domain</li>
+                    <li>✓ Unlimited OPD Billing &amp; Records</li>
+                    <li>✓ 10-Second e-Rx (600+ Indian Drugs)</li>
+                    <li>✓ WhatsApp Appointment &amp; Rx Alerts</li>
+                    <li>✓ GST Tax Invoices &amp; Thermal Printing</li>
+                  </ul>
+                </div>
+                <button type="button" onClick={() => openDemoModal("Clinic & OPD Suite (₹14,999/yr)")} className="rh-btn rh-btn-glass rh-btn-full" style={{ marginTop: 22 }}>
+                  Get Started
+                </button>
+              </div>
+
+              <div className="glass-glow rh-price-card rh-price-featured">
+                <div>
+                  <span className="rh-eyebrow">Most Popular · 10–30 Beds</span>
+                  <h3 style={{ color: "#fff", marginTop: 6 }}>Nursing Home Suite</h3>
+                  <p style={{ fontSize: 13, color: "var(--text-soft)" }}>Complete inpatient control for maternity homes, surgical clinics, and nursing homes.</p>
+                  <div style={{ margin: "18px 0" }}>
+                    <strong style={{ fontSize: 34, color: "#fff" }}>{isAnnual ? "₹29,999" : "₹2,999"}</strong>
+                    <span style={{ color: "var(--text-muted)", fontSize: 13 }}>{isAnnual ? " / year" : " / month"}</span>
+                  </div>
+                  <ul className="rh-check-ul">
+                    <li>✓ Everything in Clinic Suite +</li>
+                    <li>✓ Full IPD &amp; Visual Bed Matrix (ICU, Wards)</li>
+                    <li>✓ Waiting Room TV Queue &amp; Voice Calling</li>
+                    <li>✓ Integrated Pharmacy &amp; Expiry Alerts</li>
+                    <li>✓ Dual-Engine GST &amp; 1-Click GSTR-1</li>
+                    <li>✓ Pathology &amp; Lab Report PDF Generator</li>
+                  </ul>
+                </div>
+                <button type="button" onClick={() => openDemoModal("Nursing Home Suite (₹29,999/yr)")} className="rh-btn rh-btn-primary rh-btn-full" style={{ marginTop: 22 }}>
+                  Launch Your Hospital
+                </button>
+              </div>
+
+              <div className="glass-panel rh-price-card">
+                <div>
+                  <span className="rh-tag">Enterprise · 30+ Beds</span>
+                  <h3 style={{ color: "#fff", marginTop: 12 }}>Multi-Specialty Suite</h3>
+                  <p style={{ fontSize: 13, color: "var(--text-muted)" }}>For multi-counter hospitals, TPA insurance desks, and multi-branch networks.</p>
+                  <div style={{ margin: "18px 0" }}>
+                    <strong style={{ fontSize: 34, color: "#fff" }}>{isAnnual ? "₹49,999" : "₹4,999"}</strong>
+                    <span style={{ color: "var(--text-muted)", fontSize: 13 }}>{isAnnual ? " / year" : " / month"}</span>
+                  </div>
+                  <ul className="rh-check-ul">
+                    <li>✓ Everything in Nursing Home Suite +</li>
+                    <li>✓ Multi-Counter Cashier Shift Audits</li>
+                    <li>✓ TPA, Cashless &amp; Ayushman Workflows</li>
+                    <li>✓ Blood Bank, OT &amp; Ambulance Modules</li>
+                    <li>✓ Dedicated Account Manager &amp; Support</li>
+                  </ul>
+                </div>
+                <button type="button" onClick={() => openDemoModal("Multi-Specialty Suite (₹49,999/yr)")} className="rh-btn rh-btn-glass rh-btn-full" style={{ marginTop: 22 }}>
+                  Talk to Enterprise Specialist
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION: COMPLIANCE & FAQ */}
+        <section id="compliance" className="rh-section rh-section-band">
+          <div className="container">
+            <div className="rh-sec-head">
+              <span className="rh-eyebrow">Legal &amp; Operational Clarity</span>
+              <h2>Frequently Asked Questions &amp; Compliance</h2>
+            </div>
+            <div className="rh-faq-wrap">
+              {FAQS.map((item, idx) => (
+                <div key={item.q} className="glass-panel">
+                  <button
+                    type="button"
+                    className="rh-faq-btn"
+                    onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
+                  >
+                    <span>{item.q}</span>
+                    <span style={{ color: "var(--cyan)" }}>{openFaq === idx ? "−" : "+"}</span>
+                  </button>
+                  {openFaq === idx && <div className="rh-faq-body">{item.a}</div>}
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION: FINAL CTA & CONNECTED DEMO BOOKING FORM */}
+        <section id="demo" className="rh-section">
+          <div className="container">
+            <div className="glass-glow rh-sb-frame rh-demo-grid">
+              <div>
+                <span className="rh-eyebrow">Live in Under 48 Hours</span>
+                <h2 style={{ fontSize: 34, color: "#fff", marginBottom: 12 }}>
+                  Ready to modernize your hospital operations?
+                </h2>
+                <p style={{ color: "var(--text-soft)", marginBottom: 22 }}>
+                  Book a live 15-minute walkthrough and see RayHMS configured with your custom hospital website, waiting room TV display, and GST billing.
+                </p>
+                <div style={{ display: "grid", gap: 8, fontSize: 13.5, color: "var(--text-soft)", marginBottom: 20 }}>
+                  <div>WhatsApp Direct: <strong style={{ color: "#34d399" }}>{waDisplay}</strong></div>
+                  <div>Sales &amp; Onboarding Email: <strong style={{ color: "var(--cyan)" }}>{salesEmail}</strong></div>
+                </div>
                 <button
                   type="button"
-                  onClick={() => openWhatsApp("Hi RayHMS team, I want to book a 15-minute walkthrough for my hospital.")}
+                  onClick={() => openWhatsApp("Hi RayHMS team, let us discuss our hospital setup.")}
                   className="rh-btn rh-btn-wa rh-btn-lg"
                 >
                   Chat with Us on WhatsApp
                 </button>
               </div>
-              <div className="rh-contact-meta">
-                <div><strong>WhatsApp Direct:</strong> {waDisplay}</div>
-                <div><strong>Sales &amp; Onboarding Email:</strong> {salesEmail}</div>
-                <div><strong>Deployment:</strong> Live Website + RayHMS Cloud in 24–48 Hours</div>
+
+              <div className="rh-sim-card">
+                {submittedInfo ? (
+                  <div style={{ textAlign: "center", padding: "24px 10px" }}>
+                    <div style={{ fontSize: 34, color: "#34d399", marginBottom: 8 }}>✓</div>
+                    <h3 style={{ color: "#fff" }}>Demo Request Received!</h3>
+                    <p style={{ color: "var(--text-soft)", fontSize: 13.5 }}>
+                      Thank you, <strong>{submittedInfo.name}</strong> ({submittedInfo.hosp}). Your inquiry has been routed to <strong>{salesEmail}</strong>.
+                    </p>
+                    <button type="button" className="rh-btn rh-btn-glass" onClick={() => setSubmittedInfo(null)}>
+                      Submit Another Inquiry
+                    </button>
+                  </div>
+                ) : (
+                  <form onSubmit={handleInquirySubmit}>
+                    <h3 style={{ color: "#fff", marginBottom: 4 }}>Schedule Your 1-on-1 Demo</h3>
+                    <p style={{ fontSize: 12.5, color: "var(--cyan)", marginTop: 0, marginBottom: 16 }}>
+                      Connected directly to {salesEmail}
+                    </p>
+                    <div className="rh-field">
+                      <label>Hospital / Clinic Name *</label>
+                      <input type="text" required className="rh-input" placeholder="Apex Health Hospital" value={demoHosp} onChange={(e) => setDemoHosp(e.target.value)} />
+                    </div>
+                    <div className="rh-form-row">
+                      <div className="rh-field">
+                        <label>Your Name *</label>
+                        <input type="text" required className="rh-input" placeholder="Dr. Sameer Khan" value={demoName} onChange={(e) => setDemoName(e.target.value)} />
+                      </div>
+                      <div className="rh-field">
+                        <label>WhatsApp / Phone *</label>
+                        <input type="tel" required className="rh-input" placeholder="+91 98XXXXXXXX" value={demoPhone} onChange={(e) => setDemoPhone(e.target.value)} />
+                      </div>
+                    </div>
+                    <div className="rh-form-row">
+                      <div className="rh-field">
+                        <label>Email Address *</label>
+                        <input type="email" required className="rh-input" placeholder="director@hospital.com" value={demoEmail} onChange={(e) => setDemoEmail(e.target.value)} />
+                      </div>
+                      <div className="rh-field">
+                        <label>Suite</label>
+                        <select className="rh-input" value={demoPlan} onChange={(e) => setDemoPlan(e.target.value)}>
+                          <option value="Clinic & OPD Suite (₹14,999/yr)">Clinic &amp; OPD Suite</option>
+                          <option value="Nursing Home Suite (₹29,999/yr)">Nursing Home (10–30 Beds)</option>
+                          <option value="Multi-Specialty Suite (₹49,999/yr)">Multi-Specialty (30+ Beds)</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div className="rh-field">
+                      <label>Notes / Bed Count (Optional)</label>
+                      <input type="text" className="rh-input" placeholder="e.g. Need custom domain + GST pharmacy" value={demoNotes} onChange={(e) => setDemoNotes(e.target.value)} />
+                    </div>
+                    <button type="submit" disabled={submitting} className="rh-btn rh-btn-primary rh-btn-full">
+                      {submitting ? "Sending..." : "Confirm Demo Booking"}
+                    </button>
+                  </form>
+                )}
               </div>
             </div>
-
-            <div className="rh-form-box rh-reveal" id="demo-form-box">
-              {demoSubmitted ? (
-                <div className="rh-form-success">
-                  <div className="rh-success-icon">✓</div>
-                  <h3>Demo Request Received!</h3>
-                  <p>
-                    Thank you, <strong>{demoSubmitted.name}</strong> ({demoSubmitted.hosp}). Your inquiry has been logged for <strong>{salesEmail}</strong> and our onboarding specialist will contact you shortly.
-                  </p>
-                  <button
-                    type="button"
-                    className="rh-btn rh-btn-wa"
-                    onClick={() => openWhatsApp(`Hi RayHMS, I just submitted a demo request for ${demoSubmitted.hosp}.`)}
-                  >
-                    Connect Immediately on WhatsApp
-                  </button>
-                  <button
-                    type="button"
-                    className="rh-btn rh-btn-outline"
-                    style={{ marginTop: 10 }}
-                    onClick={() => setDemoSubmitted(null)}
-                  >
-                    Submit Another Inquiry
-                  </button>
-                </div>
-              ) : (
-                <form onSubmit={handleDemoSubmit}>
-                  <h3>Book Your Live 15-Minute Demo</h3>
-                  <p>Connected directly to {salesEmail}</p>
-                  <div className="rh-field">
-                    <label>Hospital / Clinic Name *</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder="e.g. City Multi-Specialty Hospital"
-                      value={demoHosp}
-                      onChange={(e) => setDemoHosp(e.target.value)}
-                    />
-                  </div>
-                  <div className="rh-form-row">
-                    <div className="rh-field">
-                      <label>Your Name *</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="Dr. / Mr. / Ms."
-                        value={demoName}
-                        onChange={(e) => setDemoName(e.target.value)}
-                      />
-                    </div>
-                    <div className="rh-field">
-                      <label>Mobile / WhatsApp *</label>
-                      <input
-                        type="tel"
-                        required
-                        placeholder="+91 98XXXXXXXX"
-                        value={demoPhone}
-                        onChange={(e) => setDemoPhone(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                  <div className="rh-form-row">
-                    <div className="rh-field">
-                      <label>Email Address *</label>
-                      <input
-                        type="email"
-                        required
-                        placeholder="director@yourhospital.com"
-                        value={demoEmail}
-                        onChange={(e) => setDemoEmail(e.target.value)}
-                      />
-                    </div>
-                    <div className="rh-field">
-                      <label>Select Suite</label>
-                      <select value={demoPlan} onChange={(e) => setDemoPlan(e.target.value)}>
-                        <option value="Clinic & OPD Suite (₹14,999/year)">Clinic &amp; OPD Suite (₹14,999/yr)</option>
-                        <option value="Nursing Home Suite (₹29,999/year)">Nursing Home Suite (₹29,999/yr)</option>
-                        <option value="Multi-Specialty Hospital Suite (₹49,999/year)">Multi-Specialty Suite (₹49,999/yr)</option>
-                      </select>
-                    </div>
-                  </div>
-                  <div className="rh-field">
-                    <label>Notes / Bed Count (Optional)</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. 20 beds, need custom website + GST pharmacy"
-                      value={demoMessage}
-                      onChange={(e) => setDemoMessage(e.target.value)}
-                    />
-                  </div>
-                  <button type="submit" disabled={submitting} className="rh-btn rh-btn-primary rh-btn-full">
-                    {submitting ? "Submitting Request..." : "Book Free 1-on-1 Demo"}
-                  </button>
-                </form>
-              )}
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      {/* Footer Info */}
+      {/* FOOTER */}
       <footer className="rh-footer">
         <div className="container">
           <div className="rh-footer-grid">
             <div>
-              <div className="rh-brand-text rh-brand-footer">
-                Ray<strong>HMS</strong>
-              </div>
-              <p>
-                All-in-One Healthcare OS &amp; Branded Hospital Website platform built by{" "}
+              <span className="rh-logo-badge" style={{ marginBottom: 12 }}>
+                <Image src="/assets/rayhms-logo.png" alt="RayHMS Logo" width={132} height={32} />
+              </span>
+              <p style={{ margin: "10px 0 0" }}>
+                Turnkey Healthcare Operating System &amp; Branded Hospital Website platform by{" "}
                 <a href="https://raylancer.com" target="_blank" rel="noopener noreferrer">
                   Raylancer Services OPC Private Limited
                 </a>.
               </p>
             </div>
-
             <div>
-              <h4>Quick Links</h4>
-              <ul>
-                <li><a href="#modules">Features &amp; Modules</a></li>
-                <li><a href="#pricing">Transparent Pricing</a></li>
-                <li><a href="#faq">Privacy Policy &amp; Security</a></li>
-                <li><a href="#faq">Terms of Service</a></li>
-                <li><a href="#demo">Contact Us</a></li>
-                <li><a href="/admin">Admin Inquiry Panel</a></li>
-              </ul>
+              <strong style={{ color: "#fff", display: "block", marginBottom: 10 }}>Quick Links</strong>
+              <div style={{ display: "grid", gap: 6 }}>
+                <a href="#double-engine">Double Engine</a>
+                <a href="#all-modules">12 Modules</a>
+                <a href="#interactive-suite">Live Sandboxes</a>
+                <a href="#pricing">Pricing</a>
+                <a href="/admin">Admin Inquiry Panel</a>
+              </div>
             </div>
-
             <div>
-              <h4>Contact &amp; Office</h4>
-              <ul>
-                <li>WhatsApp Direct: <button type="button" className="rh-link-btn" onClick={() => openWhatsApp("Hi RayHMS team")}>{waDisplay}</button></li>
-                <li>Support &amp; Sales: <a href={`mailto:${salesEmail}`}>{salesEmail}</a></li>
-                <li>Office: Lucknow &amp; Kanpur, Uttar Pradesh, India</li>
-              </ul>
+              <strong style={{ color: "#fff", display: "block", marginBottom: 10 }}>Contact &amp; Support</strong>
+              <div style={{ display: "grid", gap: 6 }}>
+                <span>WhatsApp: {waDisplay}</span>
+                <a href={`mailto:${salesEmail}`}>Email: {salesEmail}</a>
+                <span>Lucknow &amp; Kanpur, Uttar Pradesh, India</span>
+              </div>
             </div>
           </div>
-
-          <div className="rh-footer-bottom">
-            <span>© {new Date().getFullYear()} RayHMS · Raylancer Services OPC Private Limited. All rights reserved.</span>
+          <div style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: 18, display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 10 }}>
+            <span>© {new Date().getFullYear()} RayHMS · Raylancer Services OPC Private Limited.</span>
             <span>rayhms.com</span>
           </div>
         </div>
       </footer>
 
-      {/* Floating WhatsApp Chatbox */}
+      {/* MODAL BOOKING POPUP */}
+      {modalOpen && (
+        <div className="rh-modal-backdrop" role="dialog" aria-modal="true" aria-label="Book Live Demo">
+          <div className="glass-glow rh-modal-card">
+            <button
+              type="button"
+              onClick={() => setModalOpen(false)}
+              style={{ position: "absolute", top: 14, right: 16, background: "none", border: 0, color: "#94a3b8", fontSize: 22, cursor: "pointer" }}
+              aria-label="Close modal"
+            >
+              ×
+            </button>
+            {submittedInfo ? (
+              <div style={{ textAlign: "center", padding: "18px 8px" }}>
+                <div style={{ fontSize: 34, color: "#34d399", marginBottom: 8 }}>✓</div>
+                <h3 style={{ color: "#fff" }}>Demo Scheduled!</h3>
+                <p style={{ color: "var(--text-soft)", fontSize: 13 }}>
+                  Thank you, <strong>{submittedInfo.name}</strong>. Your inquiry for <strong>{submittedInfo.hosp}</strong> has been sent to <strong>{salesEmail}</strong>.
+                </p>
+                <button type="button" className="rh-btn rh-btn-primary" onClick={() => setModalOpen(false)}>
+                  Close
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleInquirySubmit}>
+                <h3 style={{ color: "#fff", marginBottom: 4 }}>Schedule Live 1-on-1 Walkthrough</h3>
+                <p style={{ fontSize: 12.5, color: "var(--text-muted)", marginTop: 0, marginBottom: 16 }}>
+                  Connected to {salesEmail} &amp; /admin dashboard
+                </p>
+                <div className="rh-field">
+                  <label>Your Full Name / Dr. Name *</label>
+                  <input type="text" required className="rh-input" placeholder="Dr. Sameer Khan" value={demoName} onChange={(e) => setDemoName(e.target.value)} />
+                </div>
+                <div className="rh-field">
+                  <label>Hospital / Clinic Name *</label>
+                  <input type="text" required className="rh-input" placeholder="Apex Health Hospital" value={demoHosp} onChange={(e) => setDemoHosp(e.target.value)} />
+                </div>
+                <div className="rh-field">
+                  <label>WhatsApp / Phone *</label>
+                  <input type="tel" required className="rh-input" placeholder="+91 98765 43210" value={demoPhone} onChange={(e) => setDemoPhone(e.target.value)} />
+                </div>
+                <div className="rh-field">
+                  <label>Email *</label>
+                  <input type="email" required className="rh-input" placeholder="director@hospital.com" value={demoEmail} onChange={(e) => setDemoEmail(e.target.value)} />
+                </div>
+                <div className="rh-field">
+                  <label>Selected Plan</label>
+                  <select className="rh-input" value={demoPlan} onChange={(e) => setDemoPlan(e.target.value)}>
+                    <option value="Clinic & OPD Suite (₹14,999/yr)">Clinic &amp; OPD Suite (₹14,999/yr)</option>
+                    <option value="Nursing Home Suite (₹29,999/yr)">Nursing Home Suite (₹29,999/yr)</option>
+                    <option value="Multi-Specialty Suite (₹49,999/yr)">Multi-Specialty Suite (₹49,999/yr)</option>
+                  </select>
+                </div>
+                <button type="submit" disabled={submitting} className="rh-btn rh-btn-primary rh-btn-full">
+                  {submitting ? "Submitting..." : "Confirm Demo Booking"}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* FLOATING WHATSAPP CHATBOX */}
       <div className="rh-wa-wrap">
         {waOpen && (
           <div className="rh-wa-box" role="dialog" aria-label="WhatsApp Chatbox">
             <div className="rh-wa-head">
               <div>
-                <strong>RayHMS Sales &amp; Onboarding</strong>
-                <div style={{ fontSize: 11.5, opacity: 0.9 }}>{waDisplay} · Typically replies fast</div>
+                <strong style={{ fontSize: 13.5 }}>RayHMS Sales Desk</strong>
+                <div style={{ fontSize: 11, opacity: 0.9 }}>{waDisplay}</div>
               </div>
-              <button
-                type="button"
-                onClick={() => setWaOpen(false)}
-                style={{ background: "transparent", border: 0, color: "#fff", fontSize: 18, cursor: "pointer" }}
-                aria-label="Close WhatsApp chat"
-              >
-                ×
-              </button>
+              <button type="button" onClick={() => setWaOpen(false)} style={{ background: "none", border: 0, color: "#fff", fontSize: 18, cursor: "pointer" }}>×</button>
             </div>
-            <div className="rh-wa-body">
-              <div className="rh-wa-msg">
-                Hello! Ask us about your hospital website domain, Indian GST billing, or a 15-minute live walkthrough.
+            <div style={{ padding: 14, display: "grid", gap: 10 }}>
+              <div style={{ background: "var(--bg-surface)", padding: 10, borderRadius: 10, fontSize: 12.5, color: "var(--text-soft)" }}>
+                Hello! Ask us about your hospital domain, GST billing, or live sandbox demo.
               </div>
-              <div className="rh-wa-chips">
-                <button type="button" className="rh-wa-chip" onClick={() => setWaText("I want to book a 15-minute live demo of RayHMS.")}>Book Live Demo</button>
-                <button type="button" className="rh-wa-chip" onClick={() => setWaText("Share details on Clinic & Nursing Home pricing.")}>Pricing Details</button>
-                <button type="button" className="rh-wa-chip" onClick={() => setWaText("We need a branded hospital website + GST HMS.")}>Website + HMS</button>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                <button type="button" className="rh-chip-btn" onClick={() => setWaText("I want a live 1-on-1 demo of RayHMS.")}>Live Demo</button>
+                <button type="button" className="rh-chip-btn" onClick={() => setWaText("Share details on Nursing Home Suite.")}>Pricing</button>
               </div>
-            </div>
-            <div className="rh-wa-foot">
-              <input
-                type="text"
-                value={waText}
-                onChange={(e) => setWaText(e.target.value)}
-                placeholder="Type your message..."
-              />
-              <button type="button" className="rh-wa-send" onClick={() => openWhatsApp(waText)}>
-                Send
-              </button>
+              <div style={{ display: "flex", gap: 8 }}>
+                <input type="text" className="rh-input" value={waText} onChange={(e) => setWaText(e.target.value)} />
+                <button type="button" className="rh-btn rh-btn-primary" onClick={() => openWhatsApp(waText)}>Send</button>
+              </div>
             </div>
           </div>
         )}
-        <button
-          type="button"
-          className="rh-wa-fab"
-          onClick={() => setWaOpen(!waOpen)}
-          aria-label="Open WhatsApp Chat"
-        >
+        <button type="button" className="rh-wa-fab" onClick={() => setWaOpen(!waOpen)} aria-label="Open WhatsApp Chat">
           <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12.031 2c-5.516 0-9.969 4.453-9.969 9.969 0 1.766.469 3.484 1.344 5l-1.406 5.156 5.281-1.375c1.469.797 3.109 1.219 4.75 1.219 5.516 0 9.969-4.453 9.969-9.969S17.547 2 12.031 2zm5.813 14.125c-.25.703-1.438 1.344-2 1.422-.516.078-1.172.109-1.891-.125-.438-.141-.984-.328-1.703-.641-2.984-1.297-4.938-4.313-5.094-4.516-.141-.203-1.219-1.625-1.219-3.094 0-1.469.766-2.188 1.031-2.484.266-.297.594-.375.797-.375.203 0 .391.016.563.016.188 0 .438-.078.688.531.25.609.859 2.109.938 2.266.078.156.125.344.016.547-.109.203-.156.328-.313.5-.156.172-.328.391-.469.531-.156.156-.328.328-.141.656.188.328.828 1.375 1.781 2.219 1.234 1.094 2.266 1.438 2.594 1.594.328.156.516.141.703-.078.188-.219.813-.953 1.031-1.281.219-.328.438-.266.734-.156.297.109 1.891.891 2.219 1.047.328.156.547.234.625.375.078.141.078.813-.172 1.516z" />
           </svg>
