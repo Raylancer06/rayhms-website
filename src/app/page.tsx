@@ -63,63 +63,142 @@ const FACILITY_ROLES = [
   },
 ];
 
+const MODULE_ICONS: Record<string, React.ReactNode> = {
+  opd: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" />
+      <path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4" />
+      <circle cx="20" cy="10" r="2" />
+    </svg>
+  ),
+  ipd: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M2 4v16" /><path d="M2 8h18a2 2 0 0 1 2 2v10" /><path d="M2 17h20" /><path d="M6 8v9" />
+    </svg>
+  ),
+  gst: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z" />
+      <path d="M8 7h8" /><path d="M8 11h8" /><path d="M8 15h5" />
+    </svg>
+  ),
+  pharma: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
+      <path d="m8.5 8.5 7 7" />
+    </svg>
+  ),
+  lab: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M9 3h6" /><path d="M10 9h4" /><path d="M10 3v6l-4 9a2 2 0 0 0 1.8 3h8.4a2 2 0 0 0 1.8-3l-4-9V3" />
+    </svg>
+  ),
+  ot: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+    </svg>
+  ),
+  tv: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <rect width="20" height="14" x="2" y="4" rx="2" /><path d="M8 21h8" /><path d="M12 18v3" />
+    </svg>
+  ),
+  tpa: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /><path d="m9 12 2 2 4-4" />
+    </svg>
+  ),
+  hr: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
+    </svg>
+  ),
+  blood: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
+    </svg>
+  ),
+  mis: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 3v18h18" /><path d="m19 9-5 5-4-4-3 3" />
+    </svg>
+  ),
+  abdm: (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="12" cy="12" r="10" /><path d="M2 12h20" /><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10Z" />
+    </svg>
+  ),
+};
+
 const MODULES_12 = [
   {
+    icon: "opd",
     title: "1. OPD & 10-Second Rapid EMR",
     desc: "Fast prescription writing with preloaded Indian drug directory (Dolo 650, Pan-D, Augmentin), vitals tracking, and Hindi/English dosage timings.",
     tags: ["600+ Indian Rx", "Vitals Log", "WhatsApp Rx"],
   },
   {
+    icon: "ipd",
     title: "2. IPD & Visual Bed Matrix",
     desc: "Color-coded occupancy across General, Semi-Private, ICU, CCU, and NICU wards with nursing station notes and unified final discharge billing.",
     tags: ["Live Census", "Bed Transfers", "Nursing Logs"],
   },
   {
+    icon: "gst",
     title: "3. Dual-Engine Indian GST Billing",
     desc: "Separates Nil-rated clinical care (SAC 9993, 0%) from taxable retail pharmacy (HSN 3004, 12%) with April 1st sequential FY invoice numbers.",
     tags: ["SAC 9993 0%", "HSN 3004 12%", "GSTR-1 & Tally"],
   },
   {
+    icon: "pharma",
     title: "4. Pharmacy & FEFO Batch Inventory",
     desc: "1-click conversion from OPD digital Rx to pharmacy POS bill with FEFO batch expiry alerts, supplier purchase orders, and reorder flags.",
     tags: ["Barcode POS", "FEFO Expiry", "Vendor POs"],
   },
   {
+    icon: "lab",
     title: "5. Pathology & Radiology LIMS",
     desc: "NABL-style templates for CBC, LFT, KFT, and USG with automatic out-of-range highlights and direct WhatsApp PDF report delivery.",
     tags: ["NABL Reports", "QR Verified PDF", "Lab Queue"],
   },
   {
+    icon: "ot",
     title: "6. Operation Theatre & Anaesthesia",
     desc: "OT table scheduling, surgeon & anaesthetist rosters, PAC clearance, intra-operative vitals charts, and digital surgical consent archives.",
     tags: ["OT Roster", "PAC Notes", "Consent Logs"],
   },
   {
+    icon: "tv",
     title: "7. Lobby Queue TV & Voice Calling",
     desc: "Eliminates crowded corridors by turning any Smart TV into a live queue board with automated voice callouts for each consultation room.",
     tags: ["Smart TV Feed", "Voice Speech API", "Zero Hardware"],
   },
   {
+    icon: "tpa",
     title: "8. TPA, Mediclaim & Ayushman (PM-JAY)",
     desc: "Cashless pre-authorization logging, patient co-pay split billing, corporate debtor ledgers, and NHA Ayushman Bharat package workflows.",
     tags: ["Pre-Auth Forms", "Co-Pay Split", "PM-JAY Ledger"],
   },
   {
+    icon: "hr",
     title: "9. HR, Attendance & Statutory Payroll",
     desc: "Complete hospital ERP for staff attendance, shift rosters, and Indian statutory payroll compliant with PF, ESI, PT, and TDS deductions.",
     tags: ["PF & ESI", "PT & TDS", "Shift Rosters"],
   },
   {
+    icon: "blood",
     title: "10. Blood Bank & Emergency Triage",
     desc: "ABO/Rh component stock matrix (PRBC, FFP, Platelets), Red/Yellow/Green emergency triage scoring, and ambulance trip logs.",
     tags: ["ABO/Rh Matrix", "Trauma Triage", "Ambulance"],
   },
   {
+    icon: "mis",
     title: "11. Doctor Payouts & MIS Analytics",
     desc: "Automated surgeon & referral commission splits with monthly TDS settlement statements and real-time director MIS revenue dashboards.",
     tags: ["Surgeon Split", "Referral Payout", "Director MIS"],
   },
   {
+    icon: "abdm",
     title: "12. ABDM / ABHA & Custom Website",
     desc: "14-digit ABHA creation (M1/M2/M3 ready) paired with your own custom-domain hospital website synced directly to reception.",
     tags: ["14-Digit ABHA", "yourhospital.com", "Online Booking"],
@@ -641,9 +720,7 @@ export default function HomePage() {
               {MODULES_12.map((m, idx) => (
                 <article key={m.title} className={`rh-mod-card rh-reveal rh-delay-${(idx % 3) + 1}`}>
                   <div className="rh-mod-icon" aria-hidden="true">
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4">
-                      <path d="M12 4v16M4 12h16" />
-                    </svg>
+                    {MODULE_ICONS[m.icon]}
                   </div>
                   <h3>{m.title}</h3>
                   <p>{m.desc}</p>
@@ -661,7 +738,7 @@ export default function HomePage() {
         {/* SECTION: 5-TAB LIVE INTERACTIVE SANDBOX */}
         <section id="interactive-suite" className="rh-section rh-section-soft">
           <div className="container">
-            <div className="rh-sec-head">
+            <div className="rh-sec-head rh-sec-head-wide">
               <span className="rh-eyebrow">Hands-On Interactive Sandbox</span>
               <h2>Test the Core RayHMS Engines Live</h2>
               <p>Try the 10-second e-Rx builder, live IPD bed grid, dual GST split calculator, voice TV caller, and WhatsApp bot.</p>
@@ -1271,9 +1348,7 @@ export default function HomePage() {
         <div className="container">
           <div className="rh-footer-grid">
             <div>
-              <div className="rh-footer-logo-wrap">
-                <Image src="/assets/rayhms-logo.png" alt="RayHMS Logo" width={150} height={40} />
-              </div>
+              <Image src="/assets/dark_logo.png" alt="RayHMS Dark Logo" width={175} height={48} style={{ height: 46, width: "auto", display: "block", marginBottom: 12 }} />
               <p style={{ margin: "10px 0 0" }}>
                 Turnkey Healthcare Operating System, Hospital ERP &amp; Branded Website platform by{" "}
                 <a href="https://raylancer.com" target="_blank" rel="noopener noreferrer">
